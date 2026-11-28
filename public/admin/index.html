@@ -1139,8 +1139,12 @@
             getInitialState: function () {
               var d = plain(this.props.value);
               var text = {};
-              fields.forEach(function (f) { text[f.key] = d[f.key] == null ? "" : String(d[f.key]); });
-              return { text: text };
+              var flags = {};
+              fields.forEach(function (f) {
+                if (f.toggle) flags[f.key] = d[f.key] === true;
+                else text[f.key] = d[f.key] == null ? "" : String(d[f.key]);
+              });
+              return { text: text, flags: flags };
             },
             componentDidMount: scheduleLayout,
             // Se Decap sostituisce il contenuto con il widget ancora montato,
@@ -1150,15 +1154,33 @@
               if (prevProps.value === this.props.value || this.props.value === this.lastEmitted) return;
               var d = plain(this.props.value);
               var text = {};
-              fields.forEach(function (f) { text[f.key] = d[f.key] == null ? "" : String(d[f.key]); });
-              this.setState({ text: text });
+              var flags = {};
+              fields.forEach(function (f) {
+                if (f.toggle) flags[f.key] = d[f.key] === true;
+                else text[f.key] = d[f.key] == null ? "" : String(d[f.key]);
+              });
+              this.setState({ text: text, flags: flags });
+            },
+            // Interruttore sì/no (es. ISCRIZIONI ONLINE): si salva solo se acceso.
+            flip: function (f) {
+              var flags = Object.assign({}, this.state.flags);
+              flags[f.key] = !flags[f.key];
+              this.setState({ flags: flags });
+              this.emit(this.state.text, flags);
             },
             change: function (f, raw) {
               var text = Object.assign({}, this.state.text);
               text[f.key] = raw;
               this.setState({ text: text });
+              this.emit(text, this.state.flags);
+            },
+            emit: function (text, flags) {
               var data = {};
               fields.forEach(function (nf) {
+                if (nf.toggle) {
+                  if (flags[nf.key]) data[nf.key] = true;
+                  return;
+                }
                 var s = String(text[nf.key]).replace(",", ".").trim();
                 if (s === "") return;
                 // Campo a testo (es. durata livelli "20/25"): un numero intero
@@ -1178,6 +1200,7 @@
               if (requiredKey && (typeof d[requiredKey] !== "number" || d[requiredKey] < 0)) return invalid(requiredMessage);
               for (var i = 0; i < fields.length; i++) {
                 var f = fields[i];
+                if (f.toggle) continue;
                 if (f.text) {
                   if (d[f.key] != null && !f.pattern.test(String(d[f.key]))) return invalid(f.message);
                   continue;
@@ -1197,6 +1220,46 @@
                   "div",
                   { className: "ng-row" },
                   fields.map(function (f) {
+                    if (f.toggle) {
+                      var on = !!self.state.flags[f.key];
+                      return h(
+                        "div",
+                        { className: "ng-field", key: f.key, style: { flex: "1 1 100%" } },
+                        h("span", { className: "ng-field__label" }, f.label),
+                        h(
+                          "button",
+                          {
+                            type: "button",
+                            role: "switch",
+                            "aria-checked": on,
+                            onClick: function () { self.flip(f); },
+                            style: {
+                              display: "flex", alignItems: "center", gap: "12px", width: "100%", minHeight: "44px",
+                              padding: "8px 12px", borderRadius: "10px", cursor: "pointer", textAlign: "left",
+                              border: "1px solid " + (on ? "rgba(240,199,94,0.55)" : "rgba(255,255,255,0.12)"),
+                              background: on ? "rgba(201,162,39,0.14)" : "rgba(255,255,255,0.03)", color: "inherit",
+                            },
+                          },
+                          h(
+                            "span",
+                            {
+                              "aria-hidden": true,
+                              style: {
+                                position: "relative", flex: "0 0 auto", width: "40px", height: "22px", borderRadius: "999px",
+                                background: on ? "#d4af37" : "rgba(255,255,255,0.18)", transition: "background .2s",
+                              },
+                            },
+                            h("span", {
+                              style: {
+                                position: "absolute", top: "3px", left: on ? "21px" : "3px", width: "16px", height: "16px",
+                                borderRadius: "50%", background: "#fff", transition: "left .2s",
+                              },
+                            })
+                          ),
+                          h("span", null, on ? f.onText : f.offText)
+                        )
+                      );
+                    }
                     return h(
                       "div",
                       { className: "ng-field", key: f.key, style: { flex: fields.length > 1 ? "1 1 45%" : "1 1 100%" } },
@@ -1237,6 +1300,15 @@
             // Prezzo speciale (intero): compare nella pagina del torneo,
             // accanto a buy-in, stack e livelli.
             { key: "specialPrice", label: "SPECIAL PRICE", int: true },
+            // Mostra il pulsante «Iscriviti» nella pagina del torneo. Vale dal
+            // prossimo «Pubblica sul sito». Spento = nessuna iscrizione online.
+            {
+              key: "registrationsOpen",
+              label: "ISCRIZIONI ONLINE",
+              toggle: true,
+              onText: "Aperte: i giocatori possono iscriversi dal sito",
+              offText: "Chiuse: nessuna iscrizione online",
+            },
           ],
           "buyIn",
           "Il buy-in è obbligatorio (numero in euro)"

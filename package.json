@@ -4,10 +4,12 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "prebuild": "tsx scripts/sync-events.ts",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "cms": "decap-server"
+    "cms": "decap-server",
+    "sync-events": "tsx scripts/sync-events.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.2",
@@ -30,6 +32,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.2.10",
     "tailwindcss": "^4",
+    "tsx": "^4.23.15",
     "typescript": "^5"
   }
 }

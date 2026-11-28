@@ -24,7 +24,7 @@ function GoogleIcon() {
   );
 }
 
-export function LoginPanel({ initialError }: { initialError?: string | null }) {
+export function LoginPanel({ initialError, nextPath }: { initialError?: string | null; nextPath?: string | null }) {
   const [step, setStep] = useState<"email" | "code">("email");
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
@@ -85,7 +85,9 @@ export function LoginPanel({ initialError }: { initialError?: string | null }) {
     setBusy("google");
     const { error } = await getSupabase().auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: `${window.location.origin}/account` },
+      options: {
+        redirectTo: `${window.location.origin}/account${nextPath ? `?next=${encodeURIComponent(nextPath)}` : ""}`,
+      },
     });
     if (error) {
       setBusy(null);

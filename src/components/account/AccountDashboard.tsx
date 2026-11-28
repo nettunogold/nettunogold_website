@@ -14,6 +14,7 @@ import {
 } from "@/lib/account/profile";
 import { formatDateIt } from "@/lib/utils";
 import { Field, Notice, Panel, Spinner } from "./ui";
+import { MyRegistrations } from "./MyRegistrations";
 
 // Pagina "Il mio account" per chi ha il profilo completo.
 
@@ -267,6 +268,8 @@ export function AccountDashboard({ profile, onChanged }: { profile: Profile; onC
         </label>
         {error && <Notice tone="error">{error}</Notice>}
       </Panel>
+
+      <MyRegistrations userId={profile.id} />
 
       <div className="flex flex-col gap-5 px-1">
         <Button type="button" variant="secondary" className="self-start" onClick={() => getSupabase().auth.signOut({ scope: "local" })}>

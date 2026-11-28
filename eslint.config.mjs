@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Funzioni Supabase (Deno): non fanno parte del sito Next.
+    "supabase/functions/**",
   ]),
 ]);
 

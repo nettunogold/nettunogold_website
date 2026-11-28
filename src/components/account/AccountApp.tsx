@@ -1,9 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import type { Session } from "@supabase/supabase-js";
 import { getSupabase, isSupabaseConfigured } from "@/lib/supabase/client";
 import { errorMessage, loadProfile, type Profile, type ProfileField } from "@/lib/account/profile";
+import { safeNextPath } from "@/lib/account/registrations";
 import { LoginPanel } from "./LoginPanel";
 import { ProfileForm } from "./ProfileForm";
 import { AccountDashboard } from "./AccountDashboard";
@@ -36,7 +38,15 @@ function readRedirectError(): string | null {
   return "Accesso non riuscito. Riprova.";
 }
 
+/** Torneo da cui si è arrivati (?next=/eventi/...), per tornarci dopo l'accesso. */
+function readNextPath(): string | null {
+  if (typeof window === "undefined") return null;
+  return safeNextPath(new URLSearchParams(window.location.search).get("next"));
+}
+
 export function AccountApp() {
+  const router = useRouter();
+  const [nextPath] = useState(readNextPath);
   const [session, setSession] = useState<Session | null | undefined>(undefined);
   const [data, setData] = useState<{ profile: Profile; missing: ProfileField[] } | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -76,6 +86,12 @@ export function AccountApp() {
 
   // Dati di un account precedente (es. dopo "Esci" e nuovo accesso): si ignorano.
   const current = data && data.profile.id === userId ? data : null;
+  const readyToGoBack = Boolean(nextPath && current && current.missing.length === 0);
+
+  // Profilo completo e arrivati da un torneo: si torna lì per iscriversi.
+  useEffect(() => {
+    if (readyToGoBack && nextPath) router.replace(nextPath);
+  }, [readyToGoBack, nextPath, router]);
 
   if (!isSupabaseConfigured) {
     return (
@@ -86,7 +102,7 @@ export function AccountApp() {
   }
 
   if (session === undefined) return <Loading />;
-  if (!session) return <LoginPanel initialError={redirectError} />;
+  if (!session) return <LoginPanel initialError={redirectError} nextPath={nextPath} />;
 
   if (loadError) {
     return (
@@ -98,7 +114,7 @@ export function AccountApp() {
       </Panel>
     );
   }
-  if (!current) return <Loading />;
+  if (!current || readyToGoBack) return <Loading />;
 
   if (current.missing.length > 0) {
     return <ProfileForm key={current.profile.id} profile={current.profile} missing={current.missing} onSaved={refresh} />;

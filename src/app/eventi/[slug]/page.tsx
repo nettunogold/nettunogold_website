@@ -5,6 +5,7 @@ import type { LucideIcon } from "lucide-react";
 import { getEventBySlug, getEvents } from "@/lib/data/events";
 import { Button } from "@/components/ui/Button";
 import { Reveal } from "@/components/ui/Reveal";
+import { RegisterBox } from "@/components/events/RegisterBox";
 import { DetailShell, DetailTitle, StatRow, StatTile, GuaranteedPanel, DescriptionCard } from "@/components/events/Detail";
 import { cn, formatDateIt, formatNumberIt } from "@/lib/utils";
 
@@ -71,6 +72,9 @@ export default async function EventoPage({
       >
         {event.title}
       </DetailTitle>
+
+      {/* Compare solo se il torneo ha ISCRIZIONI ONLINE accese. */}
+      <RegisterBox eventKey={event.key} slug={event.slug} />
 
       {/* Telefono: una riga per dato. Da tablet in su: blocchi in griglia. */}
       <Reveal delay={0.05} className="flex flex-col gap-2 sm:hidden">

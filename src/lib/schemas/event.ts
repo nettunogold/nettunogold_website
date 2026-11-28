@@ -70,6 +70,9 @@ const dettagliGroupSchema = z.object({
         .nullable()
     )
     .default(null),
+
+  // Interruttore ISCRIZIONI ONLINE del pannello: mostra «Iscriviti».
+  registrationsOpen: z.boolean().default(false),
 });
 
 const eventShape = z.object({
@@ -119,6 +122,7 @@ export const eventSchema = eventShape.transform((data) => {
     levelDurationMinutes: data.dettagli.levelDurationMinutes,
     firstPrize: data.dettagli.firstPrize,
     specialPrice: data.dettagli.specialPrice,
+    registrationsOpen: data.dettagli.registrationsOpen,
     seriesSlug: data.serie.seriesSlug,
     phase: data.serie.phase,
     description: data.description,
