@@ -86,7 +86,7 @@ export function formatEventStart(iso: string): string {
   return `${day} · ${time}`;
 }
 
-/** Percorso a cui tornare dopo l'accesso: solo pagine interne dei tornei. */
+/** Percorso a cui tornare dopo l'accesso: pagine dei tornei o pannello /staff. */
 export function safeNextPath(raw: string | null): string | null {
-  return raw && /^\/eventi\/[a-z0-9-]+$/.test(raw) ? raw : null;
+  return raw && (/^\/eventi\/[a-z0-9-]+$/.test(raw) || raw === "/staff") ? raw : null;
 }
