@@ -5,13 +5,30 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Menu, X } from "lucide-react";
+import { Menu, UserRound, X } from "lucide-react";
 import { navLinks } from "./nav-links";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
 
 function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
+}
+
+// Accesso all'area personale: icona rotonda accanto al menu.
+function AccountLink({ active }: { active: boolean }) {
+  return (
+    <Link
+      href="/account"
+      aria-label="Il mio account"
+      title="Il mio account"
+      className={cn(
+        "flex h-11 w-11 items-center justify-center rounded-full transition-colors",
+        active ? "bg-gold-gradient text-[#17130a]" : "glass text-gold-light hover:border-gold/50"
+      )}
+    >
+      <UserRound size={20} aria-hidden />
+    </Link>
+  );
 }
 
 export function Header() {
@@ -86,11 +103,13 @@ export function Header() {
           })}
         </nav>
 
-        <div className="hidden lg:block">
-          <Button href="/tornei" size="sm">
-            Calendario tornei
-          </Button>
-        </div>
+        <div className="flex items-center gap-2">
+          <AccountLink active={isActive(pathname, "/account")} />
+          <div className="hidden lg:block">
+            <Button href="/tornei" size="sm">
+              Calendario tornei
+            </Button>
+          </div>
 
         <button
           type="button"
@@ -102,6 +121,7 @@ export function Header() {
         >
           {open ? <X size={22} /> : <Menu size={22} />}
         </button>
+        </div>
       </div>
 
       <AnimatePresence>
