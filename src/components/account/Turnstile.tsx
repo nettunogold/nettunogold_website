@@ -78,7 +78,13 @@ function loadScript(): Promise<void> {
   return scriptPromise;
 }
 
-export function Turnstile({ onToken }: { onToken: (token: string | null) => void }) {
+export function Turnstile({
+  onToken,
+  googleAvailable = true,
+}: {
+  onToken: (token: string | null) => void;
+  googleAvailable?: boolean;
+}) {
   preconnect(ORIGIN);
   const ref = useRef<HTMLDivElement>(null);
   const onTokenRef = useRef(onToken);
@@ -155,8 +161,8 @@ export function Turnstile({ onToken }: { onToken: (token: string | null) => void
           <span className="flex flex-col items-start gap-3">
             <span>
               Il controllo di sicurezza di Cloudflare non si è caricato. Di solito dipende da un blocco annunci o da
-              una rete che lo filtra: disattivalo per questo sito e riprova, oppure usa «Continua con Google» qui
-              sopra.
+              una rete che lo filtra: disattivalo per questo sito e riprova
+              {googleAvailable ? ", oppure usa «Continua con Google» qui sopra." : "."}
             </span>
             <button
               type="button"

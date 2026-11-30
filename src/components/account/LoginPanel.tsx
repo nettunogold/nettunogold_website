@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { getSupabase } from "@/lib/supabase/client";
@@ -12,6 +12,15 @@ import { Field, Notice, Panel, Spinner } from "./ui";
 // Se l'email non ha ancora un account, Supabase lo crea al primo codice.
 
 const CODE_LENGTH = 6;
+
+// Browser integrati nelle app (Instagram, Facebook, WhatsApp, TikTok…): Google
+// vi blocca l'accesso ("disallowed_useragent"). Lì mostriamo solo il codice
+// via email (audit A6, scelta del club). "; wv)" = WebView generica Android.
+const IN_APP_BROWSER = /Instagram|FBAN|FBAV|FB_IAB|FBIOS|Messenger|WhatsApp|Line\/|TikTok|musical_ly|Snapchat|LinkedInApp|Pinterest|Telegram|; wv\)/i;
+const noSubscribe = () => () => {};
+function useInAppBrowser(): boolean {
+  return useSyncExternalStore(noSubscribe, () => IN_APP_BROWSER.test(navigator.userAgent), () => false);
+}
 
 function GoogleIcon() {
   return (
@@ -32,6 +41,7 @@ export function LoginPanel({ initialError, nextPath }: { initialError?: string |
   const [captchaKey, setCaptchaKey] = useState(0);
   const [busy, setBusy] = useState<"send" | "verify" | "google" | null>(null);
   const [error, setError] = useState<string | null>(initialError ?? null);
+  const inAppBrowser = useInAppBrowser();
 
   const resetCaptcha = () => {
     setCaptcha(null);
@@ -146,16 +156,20 @@ export function LoginPanel({ initialError, nextPath }: { initialError?: string |
       title="Accedi o crea il tuo account"
       subtitle="Nessuna password da ricordare: ti mandiamo un codice via email. Se è la prima volta, l'account si crea in automatico."
     >
-      <Button type="button" variant="secondary" className="w-full" onClick={google} disabled={busy !== null}>
-        {busy === "google" ? <Spinner /> : <GoogleIcon />}
-        Continua con Google
-      </Button>
+      {!inAppBrowser && (
+        <>
+          <Button type="button" variant="secondary" className="w-full" onClick={google} disabled={busy !== null}>
+            {busy === "google" ? <Spinner /> : <GoogleIcon />}
+            Continua con Google
+          </Button>
 
-      <div className="flex items-center gap-3 text-xs uppercase tracking-[0.2em] text-muted/70">
-        <span className="h-px flex-1 bg-white/10" />
-        oppure
-        <span className="h-px flex-1 bg-white/10" />
-      </div>
+          <div className="flex items-center gap-3 text-xs uppercase tracking-[0.2em] text-muted/70">
+            <span className="h-px flex-1 bg-white/10" />
+            oppure
+            <span className="h-px flex-1 bg-white/10" />
+          </div>
+        </>
+      )}
 
       <form onSubmit={sendCode} className="flex flex-col gap-5" noValidate>
         <Field label="Email" htmlFor="email">
@@ -170,7 +184,7 @@ export function LoginPanel({ initialError, nextPath }: { initialError?: string |
             onChange={(e) => setEmail(e.target.value)}
           />
         </Field>
-        <Turnstile key={captchaKey} onToken={setCaptcha} />
+        <Turnstile key={captchaKey} onToken={setCaptcha} googleAvailable={!inAppBrowser} />
         {error && <Notice tone="error">{error}</Notice>}
         <Button type="submit" className="w-full" disabled={busy !== null}>
           {busy === "send" && <Spinner />}
