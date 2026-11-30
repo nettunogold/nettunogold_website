@@ -3,7 +3,8 @@
 import { useMemo } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
+import { useReducedMotionSafe } from "@/lib/use-reduced-motion";
 import { ChevronRight, Clock, Layers } from "lucide-react";
 import { format, parseISO } from "date-fns";
 import { it } from "date-fns/locale";
@@ -22,7 +23,7 @@ export function TorneiExplorer({
   events: Event[];
   seriesTitles?: Record<string, string>;
 }) {
-  const reduce = useReducedMotion();
+  const reduce = useReducedMotionSafe();
 
   const groups = useMemo(() => {
     const map = new Map<string, Event[]>();

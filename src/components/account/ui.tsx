@@ -45,7 +45,7 @@ export function Notice({ tone, children }: { tone: "error" | "success"; children
 
 export function Panel({ title, subtitle, children }: { title: string; subtitle?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <section className="card-static flex flex-col gap-6 p-6 sm:p-8">
+    <section className="card-static flex flex-col gap-6 p-4 min-[400px]:p-6 sm:p-8">
       <header className="flex flex-col gap-2">
         <h2 className="font-display text-xl font-bold tracking-tight text-foreground sm:text-2xl">{title}</h2>
         {subtitle && <p className="text-sm leading-relaxed text-muted">{subtitle}</p>}

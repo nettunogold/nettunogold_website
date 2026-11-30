@@ -4,6 +4,7 @@ import "./globals.css";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { AgeGate } from "@/components/layout/AgeGate";
+import { MotionProvider } from "@/components/layout/MotionProvider";
 import { AGE_GATE_SCRIPT } from "@/lib/age-gate";
 import { SITE_URL, businessInfo } from "@/lib/site-config";
 
@@ -116,12 +117,14 @@ export default function RootLayout({
         >
           Vai al contenuto
         </a>
-        <Header />
-        <main id="contenuto" className="flex-1 pt-[var(--header-h)]">
-          {children}
-        </main>
-        <Footer />
-        <AgeGate />
+        <MotionProvider>
+          <Header />
+          <main id="contenuto" className="flex-1 pt-[var(--header-h)]">
+            {children}
+          </main>
+          <Footer />
+          <AgeGate />
+        </MotionProvider>
       </body>
     </html>
   );

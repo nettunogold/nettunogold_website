@@ -10,6 +10,10 @@ import { Reveal } from "@/components/ui/Reveal";
 import { Badge } from "@/components/ui/Badge";
 import { formatDateIt } from "@/lib/utils";
 
+// Solo gli indirizzi generati alla build: un indirizzo inventato riceve
+// subito la pagina 404 statica, senza eseguire funzioni sul server (audit A4).
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return getNews().map((post) => ({ slug: post.slug }));
 }

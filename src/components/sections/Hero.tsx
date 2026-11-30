@@ -2,7 +2,8 @@
 
 import { useRef } from "react";
 import Image from "next/image";
-import { motion, useScroll, useTransform, useReducedMotion } from "framer-motion";
+import { motion, useScroll, useTransform } from "framer-motion";
+import { useReducedMotionSafe } from "@/lib/use-reduced-motion";
 import { ArrowRight, MapPin } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
@@ -15,7 +16,7 @@ const ease = [0.2, 0.8, 0.2, 1] as const;
 // lenta rotazione, nome in grande (font del marchio) con riflesso animato.
 export function Hero() {
   const heroRef = useRef<HTMLElement>(null);
-  const reduceMotion = Boolean(useReducedMotion());
+  const reduceMotion = useReducedMotionSafe();
 
   const { scrollYProgress } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
   const d = reduceMotion ? 0 : 1;

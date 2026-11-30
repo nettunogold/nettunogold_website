@@ -2,10 +2,11 @@
 
 import { useRef } from "react";
 import Image from "next/image";
-import { motion, useInView, useMotionValue, useReducedMotion, useSpring, useTransform } from "framer-motion";
+import { motion, useInView, useMotionValue, useSpring, useTransform } from "framer-motion";
 import { Navigation } from "lucide-react";
 import { businessInfo } from "@/lib/site-config";
 import { cn } from "@/lib/utils";
+import { useReducedMotionSafe } from "@/lib/use-reduced-motion";
 import { mapData } from "./map-data";
 
 const LAT = 44.5041767;
@@ -26,7 +27,7 @@ const directions = [
 export function LocationMap({ className }: { className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, margin: "-80px" });
-  const reduce = useReducedMotion();
+  const reduce = useReducedMotionSafe();
 
   // Leggero effetto profondità al passaggio del mouse.
   const mx = useMotionValue(0);

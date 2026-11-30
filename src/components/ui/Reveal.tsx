@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
+import { useReducedMotionSafe } from "@/lib/use-reduced-motion";
 import { cn } from "@/lib/utils";
 
 // Comparsa morbida (dissolvenza + leggera salita) quando l'elemento entra
@@ -18,7 +19,7 @@ export function Reveal({
   y?: number;
   as?: "div" | "section" | "li";
 }) {
-  const reduce = useReducedMotion();
+  const reduce = useReducedMotionSafe();
   const Tag = motion[as];
 
   return (

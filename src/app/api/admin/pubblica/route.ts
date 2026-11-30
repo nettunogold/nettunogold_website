@@ -26,6 +26,16 @@ function localAllowed(req: Request): boolean {
 
 // In locale l'errore (es. messaggio di git) si mostra per intero: aiuta a
 // capire cosa non va. Online resta generico.
+// Online: scarta subito le richieste che non arrivano dal pannello o con un
+// token che non ha la forma di un token GitHub, senza interrogare GitHub
+// (audit A3: chi martella l'API non fa lavorare il server).
+const GITHUB_TOKEN = /^(gh[opsu]_[A-Za-z0-9]{20,255}|github_pat_[A-Za-z0-9_]{20,255})$/;
+function quickReject(req: Request) {
+  const token = tokenFrom(req);
+  if (req.headers.get("x-ng-panel") === "1" && token && GITHUB_TOKEN.test(token)) return null;
+  return NextResponse.json({ error: "Accesso non effettuato." }, { status: 401 });
+}
+
 function failLocal(error: unknown) {
   console.error("[pubblica locale]", error);
   const msg = error instanceof Error ? error.message.split(/\r?\n/).filter(Boolean).slice(-2).join(" ") : String(error);
@@ -48,6 +58,8 @@ export async function GET(req: Request) {
       return failLocal(error);
     }
   }
+  const rejected = quickReject(req);
+  if (rejected) return rejected;
   try {
     const token = tokenFrom(req);
     await assertCanPublish(token);
@@ -68,6 +80,8 @@ export async function POST(req: Request) {
       return failLocal(error);
     }
   }
+  const rejected = quickReject(req);
+  if (rejected) return rejected;
   if (!HOOK) return NextResponse.json({ error: "Pulsante non ancora configurato su Netlify (manca NETLIFY_BUILD_HOOK_URL)." }, { status: 503 });
   try {
     const token = tokenFrom(req);

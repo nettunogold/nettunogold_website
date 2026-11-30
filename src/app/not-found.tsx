@@ -2,6 +2,7 @@ import Image from "next/image";
 import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
 import { Aurora } from "@/components/ui/Aurora";
+import { MovedEventHint } from "@/components/events/MovedEventHint";
 
 export default function NotFound() {
   return (
@@ -22,6 +23,7 @@ export default function NotFound() {
         <p className="max-w-md text-muted">
           La pagina che cerchi non esiste o è stata spostata. Torna alla home o consulta il calendario tornei.
         </p>
+        <MovedEventHint />
         <div className="flex flex-col gap-3 sm:flex-row">
           <Button href="/">Torna alla home</Button>
           <Button href="/tornei" variant="secondary">

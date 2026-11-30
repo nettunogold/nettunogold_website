@@ -52,11 +52,14 @@ export function Turnstile({ onToken }: { onToken: (token: string | null) => void
     loadScript()
       .then(() => {
         if (cancelled || !ref.current || !window.turnstile) return;
+        // Il widget normale è largo almeno 300 px: sui telefoni più stretti
+        // sforerebbe lo schermo (audit A8), lì si usa quello compatto.
+        const size = ref.current.clientWidth < 300 ? "compact" : "flexible";
         widgetId = window.turnstile.render(ref.current, {
           sitekey: siteKey,
           theme: "dark",
           language: "it",
-          size: "flexible",
+          size,
           callback: (token: string) => onTokenRef.current(token),
           "expired-callback": () => onTokenRef.current(null),
           "error-callback": () => onTokenRef.current(null),
@@ -70,5 +73,5 @@ export function Turnstile({ onToken }: { onToken: (token: string | null) => void
     };
   }, []);
 
-  return <div ref={ref} className="min-h-[65px] w-full" />;
+  return <div ref={ref} className="flex min-h-[65px] w-full max-w-full justify-center overflow-hidden" />;
 }

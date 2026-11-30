@@ -15,6 +15,10 @@ import { FlightCard } from "@/components/events/card-parts";
 // anche senza un nuovo salvataggio dal pannello.
 export const revalidate = 3600;
 
+// Solo gli indirizzi generati alla build: un indirizzo inventato riceve
+// subito la pagina 404 statica, senza eseguire funzioni sul server (audit A4).
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return getAllSeries().map((series) => ({ slug: series.slug }));
 }

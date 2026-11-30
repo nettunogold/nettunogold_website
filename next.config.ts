@@ -1,6 +1,48 @@
 import type { NextConfig } from "next";
 
+// Intestazioni di sicurezza (audit A2).
+// CSP: il sito carica solo file propri, il controllo anti-bot di Cloudflare
+// (Turnstile) e parla solo con Supabase. 'unsafe-inline' serve agli script
+// che Next inserisce nella pagina e al disclaimer 18+; 'unsafe-eval' solo in
+// sviluppo (lo usa React per gli strumenti di debug).
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
+const supabaseWs = supabaseUrl.replace(/^https:/, "wss:");
+const turnstile = "https://challenges.cloudflare.com";
+const isDev = process.env.NODE_ENV === "development";
+
+const csp = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} ${turnstile}`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "font-src 'self' data:",
+  `connect-src 'self' ${supabaseUrl} ${supabaseWs} ${turnstile}`.trim(),
+  `frame-src ${turnstile}`,
+  "worker-src 'self' blob:",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  // Nessun sito può incorporare le nostre pagine (clickjacking).
+  "frame-ancestors 'none'",
+  ...(isDev ? [] : ["upgrade-insecure-requests"]),
+].join("; ");
+
+const securityHeaders = [
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
+];
+
 const nextConfig: NextConfig = {
+  async headers() {
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      // Il pannello /admin (Decap CMS) usa GitHub, l'accesso di Netlify e
+      // codice compilato di terzi: niente CSP lì, solo le intestazioni sopra.
+      { source: "/((?!admin(?:/|$)).*)", headers: [{ key: "Content-Security-Policy", value: csp }] },
+    ];
+  },
   // Commit pubblicato in questa build (Netlify imposta COMMIT_REF): serve al
   // pulsante "Pubblica sul sito" del pannello per sapere cosa è già online.
   // In locale resta vuoto e il pulsante mostra solo un avviso.

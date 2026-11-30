@@ -9,6 +9,10 @@ import { RegisterBox } from "@/components/events/RegisterBox";
 import { DetailShell, DetailTitle, StatRow, StatTile, GuaranteedPanel, DescriptionCard } from "@/components/events/Detail";
 import { cn, formatDateIt, formatNumberIt } from "@/lib/utils";
 
+// Solo gli indirizzi generati alla build: un indirizzo inventato riceve
+// subito la pagina 404 statica, senza eseguire funzioni sul server (audit A4).
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return getEvents().map((event) => ({ slug: event.slug }));
 }
