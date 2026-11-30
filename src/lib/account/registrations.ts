@@ -46,8 +46,9 @@ export async function registerForEvent(eventKey: string) {
   const supabase = getSupabase();
   const { error } = await supabase.rpc("register_for_event", { p_event_key: eventKey, p_source: "web" });
   if (error) throw error;
-  // Email di conferma: se non parte, l'iscrizione resta comunque valida.
-  void supabase.functions.invoke("registration-email", { body: { eventKey } }).catch(() => {});
+  // Nessuna email di conferma per ora: la quota Brevo gratuita (300/giorno) è
+  // riservata ai codici di accesso. La funzione `registration-email` resta pronta
+  // per quando ci sarà un piano email più ampio (vedi idee-e-iniziative.md).
 }
 
 export async function cancelRegistration(eventKey: string) {
