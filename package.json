@@ -4,12 +4,12 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "prebuild": "tsx scripts/sync-events.ts",
     "build": "next build",
+    "postbuild": "tsx scripts/sync-events.ts",
     "start": "next start",
     "lint": "eslint",
     "cms": "decap-server",
-    "sync-events": "tsx scripts/sync-events.ts"
+    "sync-events": "tsx scripts/sync-events.ts --manuale"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.2",
