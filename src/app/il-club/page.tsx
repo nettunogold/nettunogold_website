@@ -17,6 +17,8 @@ export const metadata: Metadata = {
     "La storia di Nettuno Gold, poker room di Bologna dal 2007: mission, valori, la sala con 18 tavoli da Texas Hold'em, staff professionale, bar con servizio al tavolo e tutti i servizi, e lo staff che rende possibile ogni torneo.",
 };
 
+// Sezione «La nostra storia», oggi nascosta (vedi il commento più in basso).
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const milestones = [
   {
     year: businessInfo.stats.since,

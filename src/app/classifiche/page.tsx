@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import { getRankings } from "@/lib/data/rankings";
 import { Container } from "@/components/ui/Container";
 import { PageHero } from "@/components/sections/PageHero";
+// Button e ArrowRight servono al pulsante «Leggi il regolamento», oggi nascosto (vedi in fondo).
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 import { Button } from "@/components/ui/Button";
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 import { ArrowRight, Trophy } from "lucide-react";
 import { Reveal } from "@/components/ui/Reveal";
 import { formatDateIt } from "@/lib/utils";
