@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
-import { ComingSoon } from "@/components/admin/ComingSoon";
+import { Suspense } from "react";
+import { RankingsAdmin } from "@/components/admin/content/RankingsAdmin";
 
 export const metadata: Metadata = { title: "Classifiche" };
 
-export default function AdminClassifichePage() {
-  return <ComingSoon title="Classifiche" what="le classifiche" />;
+export default function AdminRankingsAdminPage() {
+  return (
+    <Suspense>
+      <RankingsAdmin />
+    </Suspense>
+  );
 }

@@ -10,6 +10,8 @@
 
 export const CONTENT_TAG = "contenuti";
 
+export { romeDateTime } from "@/lib/today";
+
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
@@ -35,20 +37,4 @@ export async function selectPublic<T>(table: string, query: string): Promise<T[]
 /** Numero o null (le colonne numeric arrivano già come numeri). */
 export function num(value: number | string | null): number | null {
   return value == null ? null : Number(value);
-}
-
-const romeParts = new Intl.DateTimeFormat("en-CA", {
-  timeZone: "Europe/Rome",
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-  hour: "2-digit",
-  minute: "2-digit",
-  hourCycle: "h23",
-});
-
-/** Data (AAAA-MM-GG) e orario (HH:MM) in ora italiana di un istante. */
-export function romeDateTime(iso: string): { date: string; time: string } {
-  const parts = Object.fromEntries(romeParts.formatToParts(new Date(iso)).map((p) => [p.type, p.value]));
-  return { date: `${parts.year}-${parts.month}-${parts.day}`, time: `${parts.hour}:${parts.minute}` };
 }

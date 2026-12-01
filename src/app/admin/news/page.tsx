@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
-import { ComingSoon } from "@/components/admin/ComingSoon";
+import { Suspense } from "react";
+import { NewsAdmin } from "@/components/admin/content/NewsAdmin";
 
 export const metadata: Metadata = { title: "News" };
 
-export default function AdminNewsPage() {
-  return <ComingSoon title="News" what="le news" />;
+export default function AdminNewsAdminPage() {
+  return (
+    <Suspense>
+      <NewsAdmin />
+    </Suspense>
+  );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ChevronDown, ChevronLeft, Download, Mail, Phone, RotateCcw, UserMinus } from "lucide-react";
 import { Button } from "@/components/ui/Button";
@@ -71,7 +72,13 @@ function EventList({
               <span className="truncate font-semibold text-foreground">{e.title}</span>
               <span className="flex flex-wrap items-center gap-1.5 text-xs text-muted">
                 {fmtEventShort(e.starts_at)}
-                {e.removed ? <Tag tone="red">Eliminato</Tag> : e.registrations_open ? <Tag tone="gold">Online</Tag> : null}
+                {e.removed ? (
+                  <Tag tone="red">Eliminato</Tag>
+                ) : !e.published ? (
+                  <Tag tone="amber">Bozza</Tag>
+                ) : e.registrations_open ? (
+                  <Tag tone="gold">Online</Tag>
+                ) : null}
               </span>
             </span>
             <span className="flex shrink-0 flex-col items-end">
@@ -334,6 +341,8 @@ function EventDetail({ event, onChanged, onBack }: { event: AdminEvent; onChange
               {fmtEventShort(event.starts_at)}
               {event.removed ? (
                 <Tag tone="red">Eliminato</Tag>
+              ) : !event.published ? (
+                <Tag tone="amber">Bozza</Tag>
               ) : event.registrations_open ? (
                 <Tag tone="gold">Iscrizioni online aperte</Tag>
               ) : (
@@ -367,12 +376,16 @@ function EventDetail({ event, onChanged, onBack }: { event: AdminEvent; onChange
 
         {timeline && <TimelineChart timeline={timeline} />}
 
-        {!event.registrations_open && !event.removed && (
-          <p className="text-xs leading-relaxed text-muted">
-            Iscrizioni online spente per questo torneo: per ora si accendono dal vecchio pannello contenuti (/cms, campo
-            ISCRIZIONI ONLINE) e valgono dal prossimo «Pubblica sul sito».
-          </p>
-        )}
+        <p className="text-xs leading-relaxed text-muted">
+          {!event.registrations_open && !event.removed && "Iscrizioni online spente per questo torneo. "}
+          <Link
+            href={`/admin/palinsesto?torneo=${encodeURIComponent(event.key)}`}
+            className="font-semibold text-gold-light underline underline-offset-2"
+          >
+            Modifica il torneo nel Palinsesto
+          </Link>
+          {!event.registrations_open && !event.removed && " per accenderle."}
+        </p>
       </div>
 
       <div className="card-static flex flex-col gap-4 p-4 sm:p-7">

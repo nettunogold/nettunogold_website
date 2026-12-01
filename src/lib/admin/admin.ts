@@ -11,6 +11,7 @@ export type AdminEvent = {
   starts_at: string;
   registrations_open: boolean;
   removed: boolean;
+  published: boolean;
   registered_count: number;
 };
 
@@ -74,7 +75,7 @@ export type AuditEntry = {
   admin_name: string | null;
   target_name: string | null;
   event_title: string | null;
-  details: { reason?: string | null; note?: string | null } | null;
+  details: { reason?: string | null; note?: string | null; title?: string; published?: boolean } | null;
 };
 
 async function call<T>(fn: string, args?: Record<string, unknown>): Promise<T> {

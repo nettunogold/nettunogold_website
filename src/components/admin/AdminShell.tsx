@@ -28,16 +28,15 @@ import { cn } from "@/lib/utils";
 // Chi non è admin vede solo un messaggio: i dati li protegge comunque il
 // database, che rifiuta ogni richiesta di chi non è nella tabella admins.
 
-type NavItem = { href: string; label: string; icon: LucideIcon; ready: boolean };
+type NavItem = { href: string; label: string; icon: LucideIcon };
 
-// ready: false = sezione ancora da costruire (per ora si usa il vecchio /cms).
 export const ADMIN_NAV: NavItem[] = [
-  { href: "/admin", label: "Portale tornei", icon: LayoutDashboard, ready: true },
-  { href: "/admin/palinsesto", label: "Palinsesto", icon: CalendarDays, ready: false },
-  { href: "/admin/serie", label: "Series", icon: Layers, ready: false },
-  { href: "/admin/classifiche", label: "Classifiche", icon: ListOrdered, ready: false },
-  { href: "/admin/news", label: "News", icon: Newspaper, ready: false },
-  { href: "/admin/giocatori", label: "Giocatori", icon: Users, ready: true },
+  { href: "/admin", label: "Portale tornei", icon: LayoutDashboard },
+  { href: "/admin/palinsesto", label: "Palinsesto", icon: CalendarDays },
+  { href: "/admin/serie", label: "Series", icon: Layers },
+  { href: "/admin/classifiche", label: "Classifiche", icon: ListOrdered },
+  { href: "/admin/news", label: "News", icon: Newspaper },
+  { href: "/admin/giocatori", label: "Giocatori", icon: Users },
 ];
 
 type AdminUser = { userId: string; email: string | null };
@@ -69,7 +68,7 @@ function Brand() {
 function NavLinks({ pathname, onNavigate }: { pathname: string; onNavigate?: () => void }) {
   return (
     <ul className="flex flex-col gap-1">
-      {ADMIN_NAV.map(({ href, label, icon: Icon, ready }) => {
+      {ADMIN_NAV.map(({ href, label, icon: Icon }) => {
         const active = isActive(pathname, href);
         return (
           <li key={href}>
@@ -86,11 +85,6 @@ function NavLinks({ pathname, onNavigate }: { pathname: string; onNavigate?: () 
             >
               <Icon size={18} aria-hidden className="shrink-0" />
               <span className="flex-1">{label}</span>
-              {!ready && (
-                <span className="rounded-full border border-white/10 px-2 py-0.5 text-[10px] font-semibold text-muted">
-                  presto
-                </span>
-              )}
             </Link>
           </li>
         );

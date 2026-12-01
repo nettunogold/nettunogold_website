@@ -20,7 +20,21 @@ function describe(e: AuditEntry): React.ReactNode {
       return <>{who} ha bloccato {target}{tail}</>;
     case "unblock":
       return <>{who} ha sbloccato {target}</>;
-    default:
+    default: {
+      // Contenuti del sito: create_event, update_news, delete_ranking, ecc.
+      const m = /^(create|update|delete|restore)_(event|series|news|ranking)$/.exec(e.action);
+      if (!m) return <>{who}: {e.action}</>;
+      const verb = { create: "ha creato", update: "ha modificato", delete: "ha eliminato", restore: "ha rimesso sul sito" }[m[1]];
+      const what = { event: "il torneo", series: "la series", news: "la news", ranking: "la classifica" }[m[2]];
+      const title = e.event_title ?? e.details?.title ?? "";
+      const draft = m[1] !== "delete" && e.details?.published === false ? <span className="text-muted"> (bozza)</span> : null;
+      return (
+        <>
+          {who} {verb} {what} <em>{title}</em>
+          {draft}
+        </>
+      );
+    }
       return <>{who}: {e.action}</>;
   }
 }
