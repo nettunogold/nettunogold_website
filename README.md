@@ -220,7 +220,11 @@ dai dati confermati nel prompt di progetto.
 - Metadata per pagina (title/description) impostati in ogni `page.tsx`
 - Open Graph di base in `src/app/layout.tsx`
 - `sitemap.xml` e `robots.txt` generati automaticamente (`src/app/sitemap.ts`,
-  `src/app/robots.ts`), includono tutte le pagine statiche + tornei + news
+  `src/app/robots.ts`), includono tutte le pagine statiche + tornei + news.
+  `robots.txt` esclude `/admin`, `/cms` e `/api`
+- `netlify.toml` contiene solo il rimando permanente di `nettunogold.com` e
+  `www.nettunogold.com` a `www.nettunogold.it` (le impostazioni di build sono
+  nel pannello Netlify)
 - Dati strutturati `LocalBusiness` (schema.org) iniettati nel layout globale
 
 Ricorda di impostare `NEXT_PUBLIC_SITE_URL` in produzione (vedi `.env.example`).

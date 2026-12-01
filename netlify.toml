@@ -1,0 +1,31 @@
+# Solo redirect a livello di dominio: le impostazioni di build restano quelle
+# del pannello Netlify.
+#
+# nettunogold.com e www.nettunogold.com sono alias del sito: senza questi
+# rimandi mostrerebbero una copia identica di www.nettunogold.it (contenuto
+# duplicato per Google, audit M14 / fase 7.5). Netlify li applica prima di
+# arrivare al sito, quindi valgono per ogni pagina e file.
+
+[[redirects]]
+  from = "https://nettunogold.com/*"
+  to = "https://www.nettunogold.it/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.nettunogold.com/*"
+  to = "https://www.nettunogold.it/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://nettunogold.com/*"
+  to = "https://www.nettunogold.it/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.nettunogold.com/*"
+  to = "https://www.nettunogold.it/:splat"
+  status = 301
+  force = true

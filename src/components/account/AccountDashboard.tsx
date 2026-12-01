@@ -12,7 +12,7 @@ import {
   updateProfile,
   type Profile,
 } from "@/lib/account/profile";
-import { formatDateIt } from "@/lib/utils";
+import { formatDatePlainIt } from "@/lib/utils";
 import { Field, Notice, Panel, Spinner } from "./ui";
 import { MyRegistrations } from "./MyRegistrations";
 
@@ -238,7 +238,7 @@ export function AccountDashboard({ profile, onChanged }: { profile: Profile; onC
         {notice && <Notice tone="success">{notice}</Notice>}
         <div className="flex flex-col">
           <Row label="Nome e cognome" value={`${profile.first_name} ${profile.last_name}`} locked />
-          <Row label="Data di nascita" value={profile.birth_date ? formatDateIt(profile.birth_date).replace(/^\w+ /, "") : "—"} locked />
+          <Row label="Data di nascita" value={profile.birth_date ? formatDatePlainIt(profile.birth_date) : "—"} locked />
           {editing === "email" ? (
             <EmailEditor onDone={done("Email aggiornata.")} />
           ) : (

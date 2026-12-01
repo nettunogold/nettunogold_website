@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 export default function AccountPage() {
   return (
     <>
-      <PageHero title="Il mio account" subtitle="Accedi per gestire il tuo profilo e, presto, le iscrizioni ai tornei." />
+      <PageHero title="Il mio account" subtitle="Accedi per gestire il tuo profilo e le iscrizioni ai tornei." />
       <div className="pb-16 md:pb-24">
         <Container>
           <div className="mx-auto max-w-lg">

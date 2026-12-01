@@ -17,6 +17,12 @@ export function formatDateIt(dateISO: string): string {
   return format(date, "EEEE d MMMM yyyy", { locale: it });
 }
 
+/** «5 maggio 1980», senza giorno della settimana (es. data di nascita). */
+export function formatDatePlainIt(dateISO: string): string {
+  const date = new Date(`${dateISO}T00:00:00`);
+  return format(date, "d MMMM yyyy", { locale: it });
+}
+
 export function formatDateShortIt(dateISO: string): string {
   const date = new Date(`${dateISO}T00:00:00`);
   return format(date, "d MMM", { locale: it });
