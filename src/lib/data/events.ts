@@ -1,75 +1,92 @@
-import { loadRawContentEntries } from "@/lib/content-loader";
-import { eventSchema, type Event } from "@/lib/schemas/event";
+import { cache } from "react";
+import { DEFAULT_EVENT_IMAGE, type Event } from "@/lib/schemas/event";
+import { num, romeDateTime, selectPublic } from "@/lib/data/db";
 import { todayISO } from "@/lib/today";
 
-function formatZodIssues(issues: { path: PropertyKey[]; message: string }[]) {
-  return issues
-    .map((issue) => `  • campo "${issue.path.map(String).join(".") || "?"}": ${issue.message}`)
-    .join("\n");
-}
-
-// Nessuna cache in memoria: i file vengono riletti a ogni chiamata. Il
-// volume di contenuti è ridotto (poche decine di file), quindi il costo è
-// trascurabile — ed è indispensabile per vedere subito, anche in sviluppo,
-// i contenuti appena salvati dal pannello CMS senza dover riavviare il
-// server (con una cache "una volta sola" il processo non si accorgerebbe
-// mai dei nuovi file scritti su disco dal CMS).
-// "key": nome del file in content/eventi/, chiave stabile per le iscrizioni.
+// Tornei pubblicati, letti dal database (tabella events). Si gestiscono dal
+// Palinsesto del pannello /admin.
+// "key": chiave stabile del torneo, scelta alla creazione: le iscrizioni e il
+// link fisso /t/<key> usano quella, perché lo slug cambia con titolo e data.
 export type EventWithKey = Event & { key: string };
 
-function parseAllEvents(): EventWithKey[] {
-  const rawEvents = loadRawContentEntries("eventi");
+type EventRow = {
+  key: string;
+  slug: string;
+  title: string;
+  starts_at: string;
+  buy_in: number;
+  guaranteed: number | null;
+  starting_stack: number | null;
+  first_prize: number | null;
+  special_price: number | null;
+  level_duration: string | null;
+  phase: string | null;
+  description: string | null;
+  images: string[];
+  registrations_open: boolean;
+  series: { slug: string } | null;
+};
 
-  const parsed = rawEvents.map(({ file, data: raw }, index) => {
-    const result = eventSchema.safeParse(raw);
-    if (!result.success) {
-      throw new Error(
-        `\n\nERRORE nel torneo #${index + 1} in content/eventi/:\n` +
-          `${formatZodIssues(result.error.issues)}\n\n` +
-          `Apri il file dell'evento indicato in "content/eventi/" e correggi i campi sopra elencati.\n`
-      );
-    }
-    return { event: { ...result.data, key: file }, explicitSlug: Boolean((raw as { slug?: unknown })?.slug) };
-  });
+const COLUMNS =
+  "key,slug,title,starts_at,buy_in,guaranteed,starting_stack,first_prize,special_price,level_duration," +
+  "phase,description,images,registrations_open,series:series_key(slug)";
 
-  // Slug unici: lo slug automatico è "titolo-GG-MM", quindi due tornei con lo
-  // stesso nome nello stesso giorno di anni diversi (es. un torneo annuale
-  // creato di nuovo invece di spostare la data) avrebbero lo stesso
-  // indirizzo. In quel caso si aggiunge l'anno.
-  const counts = new Map<string, number>();
-  for (const { event } of parsed) counts.set(event.slug, (counts.get(event.slug) ?? 0) + 1);
-  const events = parsed.map(({ event, explicitSlug }) =>
-    !explicitSlug && (counts.get(event.slug) ?? 0) > 1
-      ? { ...event, slug: `${event.slug}-${event.date.slice(0, 4)}` }
-      : event
+function toEvent(row: EventRow): EventWithKey {
+  const { date, time } = romeDateTime(row.starts_at);
+  return {
+    key: row.key,
+    title: row.title,
+    slug: row.slug,
+    date,
+    time,
+    buyIn: Number(row.buy_in),
+    guaranteed: num(row.guaranteed),
+    startingStack: num(row.starting_stack),
+    levelDurationMinutes: row.level_duration,
+    firstPrize: num(row.first_prize),
+    specialPrice: num(row.special_price),
+    registrationsOpen: row.registrations_open,
+    seriesSlug: row.series?.slug ?? null,
+    phase: row.series ? row.phase : null,
+    description: row.description,
+    images: row.images.length > 0 ? row.images : [DEFAULT_EVENT_IMAGE],
+  };
+}
+
+// Una sola lettura per pagina, anche se più componenti chiedono i tornei.
+const loadEvents = cache(async (): Promise<EventWithKey[]> => {
+  const rows = await selectPublic<EventRow>(
+    "events",
+    `select=${COLUMNS}&published=is.true&removed=is.false&order=starts_at.asc,key.asc`
   );
+  return rows.map(toEvent);
+});
 
-  return events.sort((a, b) => `${a.date}T${a.time}`.localeCompare(`${b.date}T${b.time}`));
+export async function getEvents(): Promise<EventWithKey[]> {
+  return loadEvents();
 }
 
-export function getEvents(): EventWithKey[] {
-  return parseAllEvents();
-}
-
-export function getUpcomingEvents(limit?: number): EventWithKey[] {
+export async function getUpcomingEvents(limit?: number): Promise<EventWithKey[]> {
   const today = todayISO();
-  const upcoming = parseAllEvents().filter((event) => event.date >= today);
+  const upcoming = (await loadEvents()).filter((event) => event.date >= today);
   return typeof limit === "number" ? upcoming.slice(0, limit) : upcoming;
 }
 
-export function getPastEvents(): EventWithKey[] {
+export async function getPastEvents(): Promise<EventWithKey[]> {
   const today = todayISO();
-  return parseAllEvents()
-    .filter((event) => event.date < today)
-    .sort((a, b) => `${b.date}T${b.time}`.localeCompare(`${a.date}T${a.time}`));
+  return (await loadEvents()).filter((event) => event.date < today).reverse();
 }
 
-export function getEventBySlug(slug: string): EventWithKey | undefined {
-  return parseAllEvents().find((event) => event.slug === slug);
+export async function getEventBySlug(slug: string): Promise<EventWithKey | undefined> {
+  return (await loadEvents()).find((event) => event.slug === slug);
+}
+
+export async function getEventByKey(key: string): Promise<EventWithKey | undefined> {
+  return (await loadEvents()).find((event) => event.key === key);
 }
 
 // Tutti i flight/tornei collegati a una serie (es. tutti i Day di un
 // festival), ordinati cronologicamente. Usata dalla pagina della serie.
-export function getEventsBySeriesSlug(seriesSlug: string): EventWithKey[] {
-  return parseAllEvents().filter((event) => event.seriesSlug === seriesSlug);
+export async function getEventsBySeriesSlug(seriesSlug: string): Promise<EventWithKey[]> {
+  return (await loadEvents()).filter((event) => event.seriesSlug === seriesSlug);
 }

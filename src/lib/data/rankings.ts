@@ -1,28 +1,37 @@
-import { loadRawContent } from "@/lib/content-loader";
-import { rankingSchema, type Ranking } from "@/lib/schemas/ranking";
+import { cache } from "react";
+import type { Ranking, RankingEntry } from "@/lib/schemas/ranking";
+import { selectPublic } from "@/lib/data/db";
 
-// Nessuna cache in memoria: vedi il commento in src/lib/data/events.ts.
-function parseAllRankings(): Ranking[] {
-  const rawRankings = loadRawContent("classifiche");
+// Classifiche pubblicate, lette dal database (tabella rankings): prima
+// quelle in corso, poi le più aggiornate. Si gestiscono dalla sezione
+// Classifiche del pannello /admin.
 
-  return rawRankings.map((raw, index) => {
-    const result = rankingSchema.safeParse(raw);
-    if (!result.success) {
-      const details = result.error.issues
-        .map((issue) => `  • campo "${issue.path.join(".") || "?"}": ${issue.message}`)
-        .join("\n");
-      throw new Error(
-        `\n\nERRORE nella classifica #${index + 1} in content/classifiche/:\n${details}\n`
-      );
-    }
-    return result.data;
-  });
+type RankingRow = {
+  title: string;
+  slug: string;
+  series_active: boolean;
+  updated_on: string;
+  standings: RankingEntry[];
+};
+
+const loadRankings = cache(async (): Promise<Ranking[]> => {
+  const rows = await selectPublic<RankingRow>(
+    "rankings",
+    "select=title,slug,series_active,updated_on,standings&published=is.true&order=series_active.desc,updated_on.desc,title.asc"
+  );
+  return rows.map((row) => ({
+    title: row.title,
+    slug: row.slug,
+    seriesActive: row.series_active,
+    updatedAt: row.updated_on,
+    standings: row.standings,
+  }));
+});
+
+export async function getRankings(): Promise<Ranking[]> {
+  return loadRankings();
 }
 
-export function getRankings(): Ranking[] {
-  return parseAllRankings();
-}
-
-export function getRankingBySlug(slug: string): Ranking | undefined {
-  return parseAllRankings().find((ranking) => ranking.slug === slug);
+export async function getRankingBySlug(slug: string): Promise<Ranking | undefined> {
+  return (await loadRankings()).find((ranking) => ranking.slug === slug);
 }

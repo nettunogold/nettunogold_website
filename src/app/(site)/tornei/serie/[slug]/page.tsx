@@ -15,12 +15,12 @@ import { FlightCard } from "@/components/events/card-parts";
 // anche senza un nuovo salvataggio dal pannello.
 export const revalidate = 3600;
 
-// Solo gli indirizzi generati alla build: un indirizzo inventato riceve
-// subito la pagina 404 statica, senza eseguire funzioni sul server (audit A4).
-export const dynamicParams = false;
+// Le series nuove o rinominate dopo la build si generano alla prima visita
+// e poi restano in cache come le altre.
+export const dynamicParams = true;
 
-export function generateStaticParams() {
-  return getAllSeries().map((series) => ({ slug: series.slug }));
+export async function generateStaticParams() {
+  return (await getAllSeries()).map((series) => ({ slug: series.slug }));
 }
 
 export async function generateMetadata({
@@ -29,7 +29,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const series = getSeriesBySlug(slug);
+  const series = await getSeriesBySlug(slug);
   if (!series) return {};
 
   const description = series.description ?? series.title;
@@ -51,10 +51,10 @@ export default async function SeriePage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const series = getSeriesBySlug(slug);
+  const series = await getSeriesBySlug(slug);
   if (!series) notFound();
 
-  const flights = getEventsBySeriesSlug(series.slug);
+  const flights = await getEventsBySeriesSlug(series.slug);
 
   // Tipo e date: su telefono sopra la locandina (date in forma breve, così
   // stanno sulla stessa riga), da computer sopra il titolo.

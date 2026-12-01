@@ -9,12 +9,13 @@ import { RegisterBox } from "@/components/events/RegisterBox";
 import { DetailShell, DetailTitle, StatRow, StatTile, GuaranteedPanel, DescriptionCard } from "@/components/events/Detail";
 import { cn, formatDateIt, formatNumberIt } from "@/lib/utils";
 
-// Solo gli indirizzi generati alla build: un indirizzo inventato riceve
-// subito la pagina 404 statica, senza eseguire funzioni sul server (audit A4).
-export const dynamicParams = false;
+// I contenuti nuovi o rinominati dopo la build si generano alla prima visita
+// e poi restano in cache come gli altri (i contenuti si aggiornano dal
+// pannello, senza deploy).
+export const dynamicParams = true;
 
-export function generateStaticParams() {
-  return getEvents().map((event) => ({ slug: event.slug }));
+export async function generateStaticParams() {
+  return (await getEvents()).map((event) => ({ slug: event.slug }));
 }
 
 export async function generateMetadata({
@@ -23,7 +24,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const event = getEventBySlug(slug);
+  const event = await getEventBySlug(slug);
   if (!event) return {};
 
   const description = event.description ?? event.title;
@@ -45,7 +46,7 @@ export default async function EventoPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const event = getEventBySlug(slug);
+  const event = await getEventBySlug(slug);
   if (!event) notFound();
 
   // Con quattro dati la griglia diventa 2×2 (special price e buy-in in alto).

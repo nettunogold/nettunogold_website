@@ -7,9 +7,9 @@ import { Button } from "@/components/ui/Button";
 import { Reveal } from "@/components/ui/Reveal";
 import { EventCard } from "@/components/events/EventCard";
 
-export function ProssimiTornei() {
-  const events = getUpcomingEvents().slice(0, 4);
-  const seriesTitles = Object.fromEntries(getAllSeries().map((series) => [series.slug, series.title]));
+export async function ProssimiTornei() {
+  const events = await getUpcomingEvents(4);
+  const seriesTitles = Object.fromEntries((await getAllSeries()).map((series) => [series.slug, series.title]));
 
   return (
     <section className="relative py-14 sm:py-24 md:py-32">

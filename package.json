@@ -5,11 +5,10 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "postbuild": "tsx scripts/sync-events.ts",
     "start": "next start",
     "lint": "eslint",
     "cms": "decap-server",
-    "sync-events": "tsx scripts/sync-events.ts --manuale"
+    "importa-contenuti": "tsx scripts/importa-contenuti.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.2",

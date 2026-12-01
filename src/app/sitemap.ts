@@ -4,7 +4,7 @@ import { getNews } from "@/lib/data/news";
 import { getAllSeries } from "@/lib/data/series";
 import { SITE_URL } from "@/lib/site-config";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes: MetadataRoute.Sitemap = [
     "",
     "/tornei",
@@ -20,21 +20,21 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: path === "" ? 1 : path === "/tornei" ? 0.9 : 0.6,
   }));
 
-  const eventRoutes: MetadataRoute.Sitemap = getEvents().map((event) => ({
+  const eventRoutes: MetadataRoute.Sitemap = (await getEvents()).map((event) => ({
     url: `${SITE_URL}/eventi/${event.slug}`,
     lastModified: new Date(event.date),
     changeFrequency: "weekly",
     priority: 0.7,
   }));
 
-  const newsRoutes: MetadataRoute.Sitemap = getNews().map((post) => ({
+  const newsRoutes: MetadataRoute.Sitemap = (await getNews()).map((post) => ({
     url: `${SITE_URL}/news/${post.slug}`,
     lastModified: new Date(post.date),
     changeFrequency: "monthly",
     priority: 0.4,
   }));
 
-  const seriesRoutes: MetadataRoute.Sitemap = getAllSeries().map((series) => ({
+  const seriesRoutes: MetadataRoute.Sitemap = (await getAllSeries()).map((series) => ({
     url: `${SITE_URL}/tornei/serie/${series.slug}`,
     lastModified: new Date(series.endDate),
     changeFrequency: "weekly",

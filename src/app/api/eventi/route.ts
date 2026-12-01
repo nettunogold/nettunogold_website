@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
 import { getEvents } from "@/lib/data/events";
 
-// Espone gli stessi contenuti di content/eventi/ in JSON, per il consumo
-// dall'app mobile (vedi SCHEMA_INTEGRATION.md). I tornei cambiano solo con
-// un deploy: la risposta è un file statico generato alla build, servito dal
-// CDN senza eseguire funzioni (audit A3).
+// Tornei pubblicati in JSON, per l'app mobile (vedi SCHEMA_INTEGRATION.md) e
+// per il suggerimento della pagina 404. Risposta statica servita dal CDN senza
+// eseguire funzioni (audit A3); si rigenera quando un admin salva un torneo
+// dal pannello (/api/admin/aggiorna-sito).
 export const dynamic = "force-static";
 
 export async function GET() {
-  return NextResponse.json(getEvents());
+  return NextResponse.json(await getEvents());
 }

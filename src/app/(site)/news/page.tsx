@@ -14,8 +14,8 @@ export const metadata: Metadata = {
   description: "Risultati dei tornei, chip count, vincitori e comunicati di Nettuno Gold, Bologna.",
 };
 
-export default function NewsPage() {
-  const news = getNews();
+export default async function NewsPage() {
+  const news = await getNews();
 
   return (
     <>

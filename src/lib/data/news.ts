@@ -1,33 +1,37 @@
-import { loadRawContent } from "@/lib/content-loader";
-import { newsSchema, type NewsPost } from "@/lib/schemas/news";
+import { cache } from "react";
+import { DEFAULT_NEWS_IMAGE, type NewsPost } from "@/lib/schemas/news";
+import { selectPublic } from "@/lib/data/db";
 
-// Nessuna cache in memoria: vedi il commento in src/lib/data/events.ts.
-function parseAllNews(): NewsPost[] {
-  const rawNews = loadRawContent("news");
+// News pubblicate, lette dal database (tabella news), dalla più recente.
+// Si gestiscono dalla sezione News del pannello /admin.
 
-  const parsed = rawNews.map((raw, index) => {
-    const result = newsSchema.safeParse(raw);
-    if (!result.success) {
-      const details = result.error.issues
-        .map((issue) => `  • campo "${issue.path.join(".") || "?"}": ${issue.message}`)
-        .join("\n");
-      throw new Error(`\n\nERRORE nella news #${index + 1} in content/news/:\n${details}\n`);
-    }
-    return result.data;
-  });
+type NewsRow = Omit<NewsPost, "category"> & { category: NewsPost["category"] };
 
-  return parsed.sort((a, b) => b.date.localeCompare(a.date));
+const loadNews = cache(async (): Promise<NewsPost[]> => {
+  const rows = await selectPublic<NewsRow>(
+    "news",
+    "select=title,slug,date,category,excerpt,body,images&published=is.true&order=date.desc,created_at.desc"
+  );
+  return rows.map((row) => ({
+    title: row.title,
+    slug: row.slug,
+    date: row.date,
+    category: row.category,
+    excerpt: row.excerpt,
+    body: row.body,
+    images: row.images.length > 0 ? row.images : [DEFAULT_NEWS_IMAGE],
+  }));
+});
+
+export async function getNews(): Promise<NewsPost[]> {
+  return loadNews();
 }
 
-export function getNews(): NewsPost[] {
-  return parseAllNews();
-}
-
-export function getLatestNews(limit?: number): NewsPost[] {
-  const all = parseAllNews();
+export async function getLatestNews(limit?: number): Promise<NewsPost[]> {
+  const all = await loadNews();
   return typeof limit === "number" ? all.slice(0, limit) : all;
 }
 
-export function getNewsBySlug(slug: string): NewsPost | undefined {
-  return parseAllNews().find((post) => post.slug === slug);
+export async function getNewsBySlug(slug: string): Promise<NewsPost | undefined> {
+  return (await loadNews()).find((post) => post.slug === slug);
 }

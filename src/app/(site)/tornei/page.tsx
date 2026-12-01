@@ -19,14 +19,14 @@ export const metadata: Metadata = {
     "Calendario dei prossimi tornei di poker sportivo a Nettuno Gold Bologna: date, buy-in, stack iniziale, formato e montepremi garantito.",
 };
 
-export default function TorneiPage() {
-  const upcomingEvents = getUpcomingEvents();
+export default async function TorneiPage() {
+  const upcomingEvents = await getUpcomingEvents();
 
   // La lista mostra tutti i tornei in programma, compresi i singoli flight
   // dei multi-day (Day 1A, Final Day...), segnalati con il nome della serie.
-  const seriesTitles = Object.fromEntries(getAllSeries().map((series) => [series.slug, series.title]));
+  const seriesTitles = Object.fromEntries((await getAllSeries()).map((series) => [series.slug, series.title]));
 
-  const activeSeries = getActiveSeries();
+  const activeSeries = await getActiveSeries();
 
   return (
     <>

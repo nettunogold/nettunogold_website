@@ -7,6 +7,7 @@ import type { NextConfig } from "next";
 // sviluppo (lo usa React per gli strumenti di debug).
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
 const supabaseWs = supabaseUrl.replace(/^https:/, "wss:");
+const supabaseHost = supabaseUrl ? new URL(supabaseUrl).hostname : "";
 const turnstile = "https://challenges.cloudflare.com";
 const isDev = process.env.NODE_ENV === "development";
 
@@ -14,7 +15,9 @@ const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} ${turnstile}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
+  // Le locandine nuove stanno in Supabase Storage (il pannello le mostra
+  // direttamente; sul sito passano dall'ottimizzazione immagini).
+  `img-src 'self' data: blob: ${supabaseUrl}`.trim(),
   "font-src 'self' data:",
   `connect-src 'self' ${supabaseUrl} ${supabaseWs} ${turnstile}`.trim(),
   `frame-src ${turnstile}`,
@@ -50,11 +53,12 @@ const nextConfig: NextConfig = {
   env: {
     NG_DEPLOYED_COMMIT: process.env.COMMIT_REF ?? "",
   },
-  // I contenuti (content/*.json) vengono letti da disco anche quando una
-  // pagina viene rigenerata sul server (revalidate): vanno inclusi nei file
-  // del deploy.
-  outputFileTracingIncludes: {
-    "/**": ["./content/**/*"],
+  // Locandine e immagini caricate dal pannello (cartella pubblica "media" di
+  // Supabase Storage): ammesse dall'ottimizzazione immagini di Next.
+  images: {
+    remotePatterns: supabaseHost
+      ? [{ protocol: "https", hostname: supabaseHost, pathname: "/storage/v1/object/public/media/**" }]
+      : [],
   },
   // Il vecchio pannello contenuti (Decap CMS) vive come pagina statica in
   // public/cms/index.html, finché il nuovo /admin non lo sostituisce del

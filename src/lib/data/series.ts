@@ -1,22 +1,36 @@
-import { loadRawContent } from "@/lib/content-loader";
-import { seriesSchema, type Series } from "@/lib/schemas/series";
+import { cache } from "react";
+import { DEFAULT_SERIES_IMAGE, type Series } from "@/lib/schemas/series";
 import { getEvents } from "@/lib/data/events";
+import { num, selectPublic } from "@/lib/data/db";
 import { todayISO } from "@/lib/today";
 
-// Nessuna cache in memoria: vedi il commento in src/lib/data/events.ts.
-function parseAllSeries(): Series[] {
-  const rawSeries = loadRawContent("serie");
+// Series pubblicate, lette dal database (tabella series). Si gestiscono dalla
+// sezione Series del pannello /admin.
 
-  const parsed = rawSeries.map((raw, index) => {
-    const result = seriesSchema.safeParse(raw);
-    if (!result.success) {
-      const details = result.error.issues
-        .map((issue) => `  • campo "${issue.path.join(".") || "?"}": ${issue.message}`)
-        .join("\n");
-      throw new Error(`\n\nERRORE nella serie #${index + 1} in content/serie/:\n${details}\n`);
-    }
-    return result.data;
-  });
+type SeriesRow = {
+  slug: string;
+  title: string;
+  start_date: string;
+  end_date: string;
+  guaranteed: number | null;
+  description: string | null;
+  images: string[];
+};
+
+const loadSeries = cache(async (): Promise<Series[]> => {
+  const rows = await selectPublic<SeriesRow>(
+    "series",
+    "select=slug,title,start_date,end_date,guaranteed,description,images&published=is.true"
+  );
+  const parsed: Series[] = rows.map((row) => ({
+    title: row.title,
+    slug: row.slug,
+    description: row.description,
+    images: row.images.length > 0 ? row.images : [DEFAULT_SERIES_IMAGE],
+    guaranteed: num(row.guaranteed),
+    startDate: row.start_date,
+    endDate: row.end_date,
+  }));
 
   // Le date della serie sono quelle della scheda serie. I flight possono
   // solo ALLUNGARE il periodo, mai accorciarlo o nasconderla (un flight con
@@ -25,7 +39,7 @@ function parseAllSeries(): Series[] {
   //  - se la serie risulta conclusa ma ha flight futuri (serie riproposta
   //    spostando i flight), il periodo diventa quello dei flight futuri.
   const today = todayISO();
-  const events = getEvents();
+  const events = await getEvents();
   const withFlightDates = parsed.map((series) => {
     const upcoming = events
       .filter((event) => event.seriesSlug === series.slug && event.date >= today)
@@ -40,18 +54,18 @@ function parseAllSeries(): Series[] {
   });
 
   return withFlightDates.sort((a, b) => a.startDate.localeCompare(b.startDate));
-}
+});
 
-export function getAllSeries(): Series[] {
-  return parseAllSeries();
+export async function getAllSeries(): Promise<Series[]> {
+  return loadSeries();
 }
 
 // Serie in corso o future (non ancora concluse).
-export function getActiveSeries(): Series[] {
+export async function getActiveSeries(): Promise<Series[]> {
   const today = todayISO();
-  return parseAllSeries().filter((series) => series.endDate >= today);
+  return (await loadSeries()).filter((series) => series.endDate >= today);
 }
 
-export function getSeriesBySlug(slug: string): Series | undefined {
-  return parseAllSeries().find((series) => series.slug === slug);
+export async function getSeriesBySlug(slug: string): Promise<Series | undefined> {
+  return (await loadSeries()).find((series) => series.slug === slug);
 }
