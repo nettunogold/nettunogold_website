@@ -1,5 +1,13 @@
 # Integrazione schema tornei + pannello contenuti — Riepilogo
 
+> **Documento storico (superato a dicembre 2026).** I contenuti non sono più
+> file JSON in `content/` gestiti con Decap CMS: stanno nel database Supabase
+> (tabelle `events`, `series`, `news`, `rankings`) e si gestiscono dal pannello
+> `/admin` (vedi `README.md`, sezione «Come si gestiscono i contenuti»). Restano
+> validi i campi dei contenuti descritti al §2 e i file JSON per l'app
+> (`/api/eventi`, `/api/serie`, `/api/news`, `/api/classifiche`), che hanno
+> lo stesso formato di prima.
+
 > Documento di riepilogo del lavoro svolto sul branch `schema_integration`:
 > nuovo modello dati per i tornei (singoli, multiday, serie/festival),
 > passaggio dei contenuti a file JSON e integrazione di un pannello di

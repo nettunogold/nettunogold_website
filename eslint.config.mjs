@@ -14,8 +14,6 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Funzioni Supabase (Deno): non fanno parte del sito Next.
     "supabase/functions/**",
-    // Pannello Decap CMS: codice di terzi già compilato, non va analizzato.
-    "public/admin/decap/**",
   ]),
 ]);
 

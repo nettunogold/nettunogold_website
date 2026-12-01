@@ -1,9 +1,9 @@
 # Nettuno Gold — Sito Web
 
 Sito vetrina della poker room **Nettuno Gold** (Villanova di Castenaso, Bologna).
-Next.js (App Router) + TypeScript + Tailwind CSS, contenuti (tornei, classifiche,
-news) gestiti come file locali validati con Zod, pronti a migrare in futuro
-verso un'API di prenotazione senza toccare le pagine.
+Next.js (App Router) + TypeScript + Tailwind CSS. Contenuti (tornei, series,
+classifiche, news), account e iscrizioni su Supabase, gestiti dal pannello
+`/admin`.
 
 ---
 
@@ -21,116 +21,66 @@ Apri [http://localhost:3000](http://localhost:3000).
 Altri comandi utili:
 
 ```bash
-npm run build   # build di produzione (fallisce se un contenuto non è valido)
+npm run build   # build di produzione (legge i contenuti dal database)
 npm run start   # avvia la build di produzione
 npm run lint    # controllo qualità del codice
 ```
 
 ---
 
-## Come aggiungere un nuovo torneo (nessuna competenza tecnica richiesta)
+## Come si gestiscono i contenuti
 
-Il modo pensato per lo staff è il **pannello contenuti** (CMS), raggiungibile
-su `/cms` del sito pubblicato (in passato era su `/admin`, che ora ospita il
-nuovo pannello admin unico: vedi sotto): un form con i campi del torneo (nome, data,
-buy-in, formato...), niente codice da toccare. Vedi la sezione **"Pannello
-contenuti (CMS)"** più sotto per l'attivazione e la guida d'uso.
+Tornei, series, news e classifiche si gestiscono dal **pannello admin**
+(`/admin`), riservato ai 2 admin del club (tabella `admins` su Supabase): si
+entra con l'account del sito.
 
-**Metodo manuale (fallback avanzato, se preferisci lavorare sui file):**
+| Sezione | Cosa si fa |
+|---|---|
+| **Portale tornei** (pagina iniziale) | Riepilogo delle iscrizioni, grafici, lista iscritti con Excel |
+| **Palinsesto** | Tornei del singolo giorno: nuovo, modifica, duplica (una settimana dopo), bozza o pubblicato, iscrizioni online, elimina |
+| **Series** | Festival su più giorni, con i tornei collegati |
+| **Classifiche** | Righe incollabili da Excel |
+| **News** | Titolo, anteprima, testo e immagini |
+| **Giocatori** | Ricerca, blocco, registro attività |
 
-1. Vai nella cartella `content/eventi/`.
-2. Copia un file evento esistente e rinomina la copia con data e nome del
-   torneo, es: `2026-09-12-freezeout-garantito-3000.json`.
-3. Apri il nuovo file e compila i campi (l'elenco completo con spiegazione di
-   ognuno è nella sezione "Schema dei contenuti" più sotto). Non modificare i
-   nomi a sinistra dei `:`, sono fissi.
-4. Salva: **non serve aggiungere il file da nessuna parte**, ogni file `.json`
-   nella cartella viene letto automaticamente.
-5. Se qualcosa non va (es. un campo mancante o scritto male), al prossimo
-   avvio (`npm run dev` o `npm run build`) comparirà un messaggio di errore
-   **in italiano** che indica esattamente cosa correggere.
-6. Fai commit e push: se il sito è collegato a Vercel (vedi roadmap), la
-   pubblicazione avviene automaticamente ad ogni push.
-
-La stessa identica procedura (pannello o file manuale) vale per:
-
-- **News**: cartella `content/news/`.
-- **Serie/Festival**: cartella `content/serie/` (vedi "Schema dei contenuti").
-- **Classifiche**: cartella `content/classifiche/`, un file per classifica
-  (es. `nettuno-gold-series-2026.json`). Per aggiornare i punteggi di una
-  classifica esistente, modifica direttamente l'array `standings` nel file
-  (dal pannello o a mano).
-
----
-
-## Pannello admin unico (`/admin`)
-
-Pannello di gestione per i 2 admin del club (tabella `admins` su Supabase): si
-entra con l'account del sito. Oggi contiene il **Portale tornei** (riepilogo
-iscrizioni, grafici, lista iscritti con Excel) e **Giocatori** (ricerca,
-blocco, registro attività). Palinsesto, Series, Classifiche e News arriveranno
-qui nei prossimi passi; fino ad allora si usano dal pannello contenuti `/cms`.
 Il vecchio `/staff` rimanda qui.
 
-## Pannello contenuti (CMS)
+**Dove stanno i dati.** I contenuti sono tabelle del database Supabase
+(`events`, `series`, `news`, `rankings`, migrazione
+`supabase/migrations/20261202100000_content.sql`); le nuove locandine e
+immagini stanno nella cartella pubblica `media` di Supabase Storage. Le
+locandine già pubblicate prima del passaggio restano in `public/eventi`.
 
-Il sito integra [Decap CMS](https://decapcms.org/), un pannello di
-amministrazione gratuito e open source che legge/scrive direttamente i file
-in `content/` (nessun database separato, nessuna duplicazione dei dati).
+**Come va online una modifica.** Le pagine pubbliche sono statiche e in cache.
+Dopo ogni salvataggio il pannello chiama `/api/admin/aggiorna-sito` (solo
+admin), che invalida l'etichetta di cache `contenuti`: la visita successiva
+vede già i dati nuovi. Nessun deploy e nessun credito Netlify: si fa una
+build solo quando cambia il codice.
 
-**Sviluppo/test in locale:**
+**Trasferimento dei vecchi contenuti** (dai file `content/` del ramo `main`,
+gestiti fino al passaggio con il vecchio pannello Decap):
 
 ```bash
-npm run cms   # in un terminale: avvia il server locale del pannello
-npm run dev   # in un altro terminale: avvia il sito
+npm run importa-contenuti               # mostra cosa farebbe
+npm run importa-contenuti -- --applica  # trasferisce (serve SUPABASE_ACCESS_TOKEN)
 ```
 
-Poi apri [http://localhost:3000/cms](http://localhost:3000/cms): con
-`npm run cms` attivo il pannello scrive direttamente sui file locali, senza
-bisogno di login.
-
-**Attivazione in produzione (passo esterno, da fare una volta sola):** in
-produzione il pannello si collega a GitHub per autenticare lo staff e fare
-commit veri sul repository. Serve:
-
-Il repository è `github.com/nettunogold/nettunogold_website` (organizzazione
-del club) e il sito è pensato per Netlify:
-
-1. Registrare una OAuth App **nell'organizzazione** `nettunogold` (Settings →
-   Developer settings → OAuth Apps) con callback
-   `https://api.netlify.com/auth/done`.
-2. Inserire Client ID e secret su Netlify (Project configuration → Access &
-   security → OAuth → Install provider → GitHub).
-3. `public/cms/config.yml` è già pronto (`backend: github`,
-   `repo: nettunogold/nettunogold_website`, branch `main`); `local_backend:
-   true` può restare, vale solo in locale.
-4. Invitare lo staff come collaboratori del repository GitHub.
-5. Pulsante **Pubblica sul sito**: i salvataggi dal pannello fanno commit con
-   `[skip netlify]` (nessun deploy). Il pulsante nel pannello
-   (`/api/admin/pubblica`, logica in `src/lib/publish.ts`) mostra le modifiche
-   in attesa e avvia un solo deploy tramite un build hook Netlify, da
-   impostare nella variabile d'ambiente `NETLIFY_BUILD_HOOK_URL`.
-
-Questo passaggio richiede un account GitHub e la registrazione dell'app: va
-fatto da chi amministra il repository, non è automatizzabile dal codice.
+Mantiene chiavi e indirizzi, non cancella niente e si può rilanciare: va
+rilanciato subito prima del merge che porta online il nuovo pannello.
 
 ---
 
 ## Struttura del progetto
 
 ```
-content/                  Contenuti "editoriali" (tornei, serie, news, classifiche)
-  eventi/                 Un file .json per torneo/flight
-  serie/                  Un file .json per serie/festival multiday
-  news/                   Un file .json per news
-  classifiche/             Un file .json per classifica
-
-public/
-  cms/                    Vecchio pannello contenuti (Decap CMS): index.html + config.yml
+public/eventi/            Locandine pubblicate prima del passaggio al database
+scripts/                  importa-contenuti.ts (trasferimento dai vecchi file)
+supabase/migrations/      Struttura del database, una migrazione per passo
 
 src/
   app/                    Route Next.js (App Router)
-    admin/                Pannello admin unico (Portale tornei, Giocatori, ...)
+    admin/                Pannello admin unico (Portale, Palinsesto, Series, ...)
+    api/admin/aggiorna-sito  Rigenera le pagine dopo un salvataggio (solo admin)
     (site)/               Pagine pubbliche (la cartella non compare negli URL)
     page.tsx              Home
     tornei/                Calendario tornei + tornei/serie/[slug]
@@ -143,29 +93,22 @@ src/
     sections/             Blocchi di sezione della Home
     events/               Componenti specifici tornei (card, serie, calendario, filtri)
   lib/
-    schemas/              Schemi Zod: definiscono i campi validi dei contenuti
-    data/                 Layer di accesso ai dati (getEvents, getNews, ...)
-    content-loader.ts     Lettura generica delle cartelle content/*/*.json
+    schemas/              Tipi dei contenuti; gli schemi Zod descrivono il vecchio
+                          formato dei file, usato solo da importa-contenuti
+    data/                 Lettura dei contenuti dal database (getEvents, getNews, ...)
+    admin/                Funzioni del pannello (salvataggi, immagini, Excel)
     site-config.ts        Dati societari e di contatto
     calendar.ts, utils.ts  Helper
 ```
 
-### Il layer dati astratto
+### Il layer dati
 
-Le pagine **non leggono mai** i file in `/content` direttamente: chiamano
-funzioni come `getEvents()`, `getUpcomingEvents()`, `getEventBySlug(slug)`
-definite in `src/lib/data/events.ts` (stesso pattern per `series.ts`,
-`news.ts` e `rankings.ts`). Questo è intenzionale: quando in futuro arriverà
-il backend di prenotazione, basterà **riscrivere queste funzioni** per
-chiamare le API invece di leggere i file — nessuna pagina dovrà cambiare.
-
-Ogni file `.json` dentro una cartella di `content/` fa parte automaticamente
-della raccolta (non serve più un file "indice" da aggiornare a mano): è lo
-stesso motivo per cui il pannello contenuti (CMS) può limitarsi a scrivere
-un file per aggiungere un torneo, una news o una serie.
-
-Le variabili d'ambiente per quella futura integrazione sono già previste in
-[`.env.example`](.env.example) (`NEXT_PUBLIC_BOOKING_API_URL`, `BOOKING_API_KEY`).
+Le pagine **non leggono mai** il database direttamente: chiamano funzioni come
+`getEvents()`, `getUpcomingEvents()`, `getEventBySlug(slug)` definite in
+`src/lib/data/events.ts` (stesso schema per `series.ts`, `news.ts` e
+`rankings.ts`). Leggono con la chiave pubblica, quindi vedono solo i contenuti
+pubblicati, e mettono le risposte in cache con l'etichetta `contenuti`
+(`src/lib/data/db.ts`).
 
 ---
 
@@ -195,8 +138,6 @@ confermati prima della pubblicazione:
 
 - **Orari di apertura** (`src/lib/site-config.ts`, `businessInfo.openingHours`)
 - **Ragione sociale e P.IVA** (`src/lib/site-config.ts`, `legalName`, `vatNumber`)
-- **Tutti i tornei, news e classifiche in `/content`**: sono esempi
-  realistici per mostrare la struttura, non l'attuale calendario del locale
 - **Locandine tornei e immagini news**: al momento è usata un'unica immagine
   SVG generica (`public/eventi/placeholder-torneo.svg`,
   `public/news/placeholder-news.svg`); da sostituire con le locandine grafiche
@@ -221,7 +162,7 @@ dai dati confermati nel prompt di progetto.
 - Open Graph di base in `src/app/layout.tsx`
 - `sitemap.xml` e `robots.txt` generati automaticamente (`src/app/sitemap.ts`,
   `src/app/robots.ts`), includono tutte le pagine statiche + tornei + news.
-  `robots.txt` esclude `/admin`, `/cms` e `/api`
+  `robots.txt` esclude `/admin` e `/api`
 - `netlify.toml` contiene solo il rimando permanente di `nettunogold.com` e
   `www.nettunogold.com` a `www.nettunogold.it` (le impostazioni di build sono
   nel pannello Netlify)

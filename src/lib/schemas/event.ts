@@ -30,7 +30,7 @@ const torneoGroupSchema = z
   });
 
 const serieGroupSchema = z.object({
-  // Collega questo torneo a una Serie (content/serie/): usa lo slug della
+  // Collega questo torneo a una Serie: usa lo slug della
   // serie, es. "pgs-spring-edition". Se non appartiene a nessuna serie: null.
   seriesSlug: z.string().nullable().default(null),
 

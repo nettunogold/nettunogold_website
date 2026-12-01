@@ -7,7 +7,6 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "cms": "decap-server",
     "importa-contenuti": "tsx scripts/importa-contenuti.ts"
   },
   "dependencies": {
@@ -28,7 +27,6 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "decap-server": "^3.11.6",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "tailwindcss": "^4",
