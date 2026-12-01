@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Ban, Mail, Phone, ShieldCheck } from "lucide-react";
 import { Notice, Spinner } from "@/components/account/ui";
 import { formatPhone } from "@/lib/account/profile";
-import { adminErrorMessage, adminSearchPlayers, adminSetBlocked, fmtBirth, fmtDate, type AdminPlayer } from "@/lib/staff/admin";
+import { adminErrorMessage, adminSearchPlayers, adminSetBlocked, fmtBirth, fmtDate, type AdminPlayer } from "@/lib/admin/admin";
 import { cn } from "@/lib/utils";
 import { SearchInput, Tag, TextAction } from "./parts";
 

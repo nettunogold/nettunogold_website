@@ -10,8 +10,8 @@
          da Next: è servita così com'è da /public. -->
     <!-- Percorso esplicito di config.yml: senza questo tag, Decap lo
          cercherebbe con un percorso relativo alla pagina corrente, che
-         fallisce se l'URL è "/admin" senza slash finale. -->
-    <link href="/admin/config.yml" type="text/yaml" rel="cms-config-url" />
+         fallisce se l'URL è "/cms" senza slash finale. -->
+    <link href="/cms/config.yml" type="text/yaml" rel="cms-config-url" />
     <style>
       /* =====================================================================
          TEMA SCURO DEL PANNELLO
@@ -906,13 +906,13 @@
     </style>
   </head>
   <body>
-    <!-- Decap CMS 3.17.3 salvato nel progetto (public/admin/decap/), con
+    <!-- Decap CMS 3.17.3 salvato nel progetto (public/cms/decap/), con
          versione fissa: niente CDN esterni né aggiornamenti automatici che
          potrebbero rompere il pannello senza preavviso. I file "NNN.decap-cms.js"
          sono parti caricate su richiesta dallo script principale. Per
          aggiornare: scaricare la nuova versione di dist/ al posto di questa
          cartella e ripetere i test del pannello. -->
-    <script src="/admin/decap/decap-cms.js"></script>
+    <script src="/cms/decap/decap-cms.js"></script>
     <script>
       // Widget personalizzati del form TORNEI (vedi config.yml, collection
       // "eventi"). Ogni widget disegna da sé la propria sezione colorata, così

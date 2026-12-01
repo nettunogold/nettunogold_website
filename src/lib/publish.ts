@@ -1,7 +1,7 @@
-// Logica del pulsante "Pubblica sul sito" del pannello /admin.
+// Logica del pulsante "Pubblica sul sito" del vecchio pannello contenuti /cms (Decap).
 //
 // I salvataggi dal pannello creano commit con "[skip netlify]" nel messaggio
-// (vedi commit_messages in public/admin/config.yml): Netlify non ripubblica il
+// (vedi commit_messages in public/cms/config.yml): Netlify non ripubblica il
 // sito e non consuma crediti. Il pulsante confronta il commit attualmente
 // online con l'ultimo commit su GitHub, mostra le modifiche in attesa e, su
 // richiesta, avvia UN solo deploy tramite il build hook di Netlify.

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Notice, Spinner } from "@/components/account/ui";
-import { adminAuditLog, adminErrorMessage, fmtDateTime, type AuditEntry } from "@/lib/staff/admin";
+import { adminAuditLog, adminErrorMessage, fmtDateTime, type AuditEntry } from "@/lib/admin/admin";
 
 // Scheda "Registro": chi ha fatto cosa e quando (ultime 150 azioni).
 

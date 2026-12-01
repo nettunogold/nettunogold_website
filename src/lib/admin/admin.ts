@@ -1,7 +1,7 @@
 import { getSupabase } from "@/lib/supabase/client";
 import { buildXlsx, downloadFile, XLSX_MIME } from "./xlsx";
 
-// Dati del pannello /staff. Ogni funzione del database controlla che chi la
+// Dati del pannello /admin. Ogni funzione del database controlla che chi la
 // chiama sia admin: senza permesso risponde "not_admin".
 
 export type AdminEvent = {
@@ -16,9 +16,11 @@ export type AdminEvent = {
 
 export type AdminRegistration = {
   user_id: string | null;
-  status: "registered" | "removed";
+  // registered = iscritto · removed = tolto dal club · cancelled = ha annullato lui
+  status: "registered" | "removed" | "cancelled";
   source: "web" | "app";
   registered_at: string;
+  cancelled_at: string | null;
   first_name: string | null;
   last_name: string | null;
   birth_date: string | null;
@@ -42,6 +44,30 @@ export type AdminPlayer = {
   possible_duplicate: boolean;
 };
 
+export type AdminOverview = {
+  today: string;
+  registrations_7d: number;
+  registrations_prev_7d: number;
+  cancellations_7d: number;
+  players_total: number;
+  players_new_7d: number;
+  players_new_prev_7d: number;
+  upcoming_events: number;
+  upcoming_registered: number;
+  /** Ultimi 30 giorni, dal più vecchio a oggi. */
+  daily: { day: string; registrations: number; players: number }[];
+};
+
+/** Iscrizioni valide per "giorni prima del torneo" (d = 0: il giorno stesso). */
+export type DaysBeforePoint = { d: number; n: number };
+
+export type EventTimeline = {
+  starts_at: string;
+  points: DaysBeforePoint[];
+  cancelled: number;
+  previous: { key: string; title: string; starts_at: string; points: DaysBeforePoint[] } | null;
+};
+
 export type AuditEntry = {
   at: string;
   action: "remove_registration" | "restore_registration" | "block" | "unblock" | string;
@@ -62,6 +88,8 @@ export async function isAdmin(): Promise<boolean> {
 }
 
 export const adminEvents = () => call<AdminEvent[]>("admin_events");
+export const adminOverview = () => call<AdminOverview>("admin_overview");
+export const adminEventTimeline = (eventKey: string) => call<EventTimeline>("admin_event_timeline", { p_event_key: eventKey });
 export const adminEventRegistrations = (eventKey: string) =>
   call<AdminRegistration[]>("admin_event_registrations", { p_event_key: eventKey });
 export const adminSearchPlayers = (query: string) => call<AdminPlayer[]>("admin_search_players", { p_query: query });
@@ -136,6 +164,7 @@ export function adminErrorMessage(err: unknown): string {
   if (msg.includes("cannot_block_self")) return "Non puoi bloccare il tuo stesso account.";
   if (msg.includes("registration_not_found")) return "Iscrizione non trovata: forse è già stata modificata. Aggiorna la pagina.";
   if (msg.includes("player_not_found")) return "Giocatore non trovato.";
+  if (msg.includes("event_not_found")) return "Torneo non trovato: forse è stato eliminato. Aggiorna la pagina.";
   if (/fetch|network/i.test(msg)) return "Connessione non riuscita. Controlla la rete e riprova.";
   return "Qualcosa non ha funzionato. Riprova tra poco.";
 }

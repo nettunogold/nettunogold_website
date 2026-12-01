@@ -38,9 +38,10 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
-      // Il pannello /admin (Decap CMS) usa GitHub, l'accesso di Netlify e
-      // codice compilato di terzi: niente CSP lì, solo le intestazioni sopra.
-      { source: "/((?!admin(?:/|$)).*)", headers: [{ key: "Content-Security-Policy", value: csp }] },
+      // Il vecchio pannello contenuti /cms (Decap CMS) usa GitHub, l'accesso
+      // di Netlify e codice compilato di terzi: niente CSP lì, solo le
+      // intestazioni sopra. Il nuovo pannello /admin ha la CSP come il sito.
+      { source: "/((?!cms(?:/|$)).*)", headers: [{ key: "Content-Security-Policy", value: csp }] },
     ];
   },
   // Commit pubblicato in questa build (Netlify imposta COMMIT_REF): serve al
@@ -55,22 +56,26 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/**": ["./content/**/*"],
   },
-  // Il pannello contenuti (Decap CMS) vive come pagina statica in
-  // public/admin/index.html. Next serve i file di /public solo al loro
-  // percorso esatto, quindi /admin e /admin/ vanno riscritti lì (il
-  // percorso di config.yml è indicato esplicitamente nell'HTML stesso,
-  // vedi il tag <link rel="cms-config-url"> in public/admin/index.html,
+  // Il vecchio pannello contenuti (Decap CMS) vive come pagina statica in
+  // public/cms/index.html, finché il nuovo /admin non lo sostituisce del
+  // tutto. Next serve i file di /public solo al loro percorso esatto, quindi
+  // /cms e /cms/ vanno riscritti lì (il percorso di config.yml è indicato
+  // esplicitamente nell'HTML stesso, vedi il tag <link rel="cms-config-url">,
   // così funziona sia con sia senza slash finale, senza bisogno di
   // redirect che andrebbero in loop con la normalizzazione di Next).
   // "La Sala" (/servizi) è stata unita alla pagina Il Club: i vecchi link
   // (Google, social, segnalibri) portano alla sezione della sala.
+  // Il pannello iscrizioni /staff è confluito nel pannello unico /admin.
   async redirects() {
-    return [{ source: "/servizi", destination: "/il-club#la-sala", permanent: true }];
+    return [
+      { source: "/servizi", destination: "/il-club#la-sala", permanent: true },
+      { source: "/staff", destination: "/admin", permanent: false },
+    ];
   },
   async rewrites() {
     return [
-      { source: "/admin", destination: "/admin/index.html" },
-      { source: "/admin/", destination: "/admin/index.html" },
+      { source: "/cms", destination: "/cms/index.html" },
+      { source: "/cms/", destination: "/cms/index.html" },
     ];
   },
 };

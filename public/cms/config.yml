@@ -1,7 +1,7 @@
 # ============================================================================
 # CONFIGURAZIONE PANNELLO CONTENUTI (Decap CMS) — Nettuno Gold
 # ============================================================================
-# Questo file definisce i campi che lo staff vede nel pannello /admin.
+# Questo file definisce i campi che lo staff vede nel pannello /cms (vecchio pannello, in dismissione).
 # Ogni collection legge/scrive i file .json in una cartella di content/,
 # la stessa che legge il sito (src/lib/data/*.ts + src/lib/content-loader.ts).
 #
@@ -44,7 +44,7 @@ collections:
     summary: "{{fields.torneo.title}} — {{fields.torneo.day}}/{{fields.torneo.month}}/{{fields.torneo.year}}"
     identifier_field: "torneo.title"
     # Form tornei: niente anteprima, sezioni disegnate da widget personalizzati
-    # (registrati in public/admin/index.html) disposti a griglia. L'ordine qui
+    # (registrati in public/cms/index.html) disposti a griglia. L'ordine qui
     # sotto è l'ordine di visualizzazione.
     editor:
       preview: false
@@ -80,7 +80,7 @@ collections:
     summary: "{{fields.informazioni.title}} — {{fields.informazioni.inizio.day}}/{{fields.informazioni.inizio.month}}/{{fields.informazioni.inizio.year}}"
     identifier_field: "informazioni.title"
     # Stessa impostazione del form tornei: niente anteprima, sezioni disegnate
-    # dai widget personalizzati di public/admin/index.html, disposte a griglia.
+    # dai widget personalizzati di public/cms/index.html, disposte a griglia.
     editor:
       preview: false
     fields:
@@ -111,7 +111,7 @@ collections:
     summary: "{{fields.notizia.title}} — {{fields.notizia.day}}/{{fields.notizia.month}}/{{fields.notizia.year}}"
     identifier_field: "notizia.title"
     # Stessa impostazione di tornei e series: niente anteprima, sezioni
-    # disegnate dai widget personalizzati di public/admin/index.html.
+    # disegnate dai widget personalizzati di public/cms/index.html.
     editor:
       preview: false
     fields:

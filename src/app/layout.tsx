@@ -1,9 +1,6 @@
 import type { Metadata } from "next";
 import { Sora, Plus_Jakarta_Sans, Cinzel } from "next/font/google";
 import "./globals.css";
-import { Header } from "@/components/layout/Header";
-import { Footer } from "@/components/layout/Footer";
-import { AgeGate } from "@/components/layout/AgeGate";
 import { MotionProvider } from "@/components/layout/MotionProvider";
 import { AGE_GATE_SCRIPT } from "@/lib/age-gate";
 import { SITE_URL, businessInfo } from "@/lib/site-config";
@@ -111,20 +108,9 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
-        <a
-          href="#contenuto"
-          className="sr-only focus:not-sr-only focus:absolute focus:z-[60] focus:m-4 focus:rounded-full focus:bg-gold focus:px-5 focus:py-2 focus:text-background"
-        >
-          Vai al contenuto
-        </a>
-        <MotionProvider>
-          <Header />
-          <main id="contenuto" className="flex-1 pt-[var(--header-h)]">
-            {children}
-          </main>
-          <Footer />
-          <AgeGate />
-        </MotionProvider>
+        {/* Intestazione, piè di pagina e disclaimer 18+ stanno nel layout del
+            sito pubblico, (site)/layout.tsx: il pannello /admin ha i suoi. */}
+        <MotionProvider>{children}</MotionProvider>
       </body>
     </html>
   );

@@ -453,11 +453,12 @@ select.field option { background: var(--surface-2); color: var(--foreground); }
 }
 
 /* Disclaimer maggiorenni (AgeGate): visibile finché <html> non ha
-   data-age-ok; nel frattempo la pagina sotto non scorre. */
+   data-age-ok; nel frattempo la pagina sotto non scorre. Solo dove il
+   disclaimer c'è: il pannello /admin non lo mostra e deve scorrere. */
 html[data-age-ok] .age-gate {
   display: none;
 }
-html:not([data-age-ok]) body {
+html:not([data-age-ok]) body:has(.age-gate) {
   overflow: hidden;
 }
 .age-gate {

@@ -31,7 +31,8 @@ npm run lint    # controllo qualità del codice
 ## Come aggiungere un nuovo torneo (nessuna competenza tecnica richiesta)
 
 Il modo pensato per lo staff è il **pannello contenuti** (CMS), raggiungibile
-su `/admin` del sito pubblicato: un form con i campi del torneo (nome, data,
+su `/cms` del sito pubblicato (in passato era su `/admin`, che ora ospita il
+nuovo pannello admin unico: vedi sotto): un form con i campi del torneo (nome, data,
 buy-in, formato...), niente codice da toccare. Vedi la sezione **"Pannello
 contenuti (CMS)"** più sotto per l'attivazione e la guida d'uso.
 
@@ -62,6 +63,15 @@ La stessa identica procedura (pannello o file manuale) vale per:
 
 ---
 
+## Pannello admin unico (`/admin`)
+
+Pannello di gestione per i 2 admin del club (tabella `admins` su Supabase): si
+entra con l'account del sito. Oggi contiene il **Portale tornei** (riepilogo
+iscrizioni, grafici, lista iscritti con Excel) e **Giocatori** (ricerca,
+blocco, registro attività). Palinsesto, Series, Classifiche e News arriveranno
+qui nei prossimi passi; fino ad allora si usano dal pannello contenuti `/cms`.
+Il vecchio `/staff` rimanda qui.
+
 ## Pannello contenuti (CMS)
 
 Il sito integra [Decap CMS](https://decapcms.org/), un pannello di
@@ -75,7 +85,7 @@ npm run cms   # in un terminale: avvia il server locale del pannello
 npm run dev   # in un altro terminale: avvia il sito
 ```
 
-Poi apri [http://localhost:3000/admin](http://localhost:3000/admin): con
+Poi apri [http://localhost:3000/cms](http://localhost:3000/cms): con
 `npm run cms` attivo il pannello scrive direttamente sui file locali, senza
 bisogno di login.
 
@@ -91,7 +101,7 @@ del club) e il sito è pensato per Netlify:
    `https://api.netlify.com/auth/done`.
 2. Inserire Client ID e secret su Netlify (Project configuration → Access &
    security → OAuth → Install provider → GitHub).
-3. `public/admin/config.yml` è già pronto (`backend: github`,
+3. `public/cms/config.yml` è già pronto (`backend: github`,
    `repo: nettunogold/nettunogold_website`, branch `main`); `local_backend:
    true` può restare, vale solo in locale.
 4. Invitare lo staff come collaboratori del repository GitHub.
@@ -116,10 +126,12 @@ content/                  Contenuti "editoriali" (tornei, serie, news, classific
   classifiche/             Un file .json per classifica
 
 public/
-  admin/                  Pannello contenuti (Decap CMS): index.html + config.yml
+  cms/                    Vecchio pannello contenuti (Decap CMS): index.html + config.yml
 
 src/
   app/                    Route Next.js (App Router)
+    admin/                Pannello admin unico (Portale tornei, Giocatori, ...)
+    (site)/               Pagine pubbliche (la cartella non compare negli URL)
     page.tsx              Home
     tornei/                Calendario tornei + tornei/serie/[slug]
     eventi/[slug]/          Scheda torneo
