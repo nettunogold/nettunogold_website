@@ -10,7 +10,7 @@ export const SHARE_IMAGE = {
   url: "/og-image.jpg",
   width: 1200,
   height: 630,
-  alt: "Nettuno Gold, Poker Room a Villanova di Castenaso (Bologna)",
+  alt: "Nettuno Gold, www.nettunogold.it",
 };
 
 export const businessInfo = {
