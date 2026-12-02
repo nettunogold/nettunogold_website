@@ -68,6 +68,17 @@ export function formatPhone(phone: string): string {
 }
 
 /** Messaggio in italiano per gli errori di Supabase. */
+/**
+ * Riga tecnica breve (codice e messaggio originale) da mostrare sotto un
+ * errore generico: serve a capire la causa quando il giocatore o l'admin la
+ * riferiscono al club.
+ */
+export function technicalDetail(err: unknown): string {
+  const e = (err ?? {}) as { message?: string; code?: string; status?: number; name?: string };
+  const parts = [e.code, e.status ? `HTTP ${e.status}` : null, e.message ?? e.name ?? String(err)].filter(Boolean);
+  return parts.join(" · ").slice(0, 180);
+}
+
 export function errorMessage(err: unknown): string {
   const e = (err ?? {}) as { message?: string; code?: string; status?: number };
   const msg = e.message ?? "";

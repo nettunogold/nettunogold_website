@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Session } from "@supabase/supabase-js";
 import { getSupabase, isSupabaseConfigured } from "@/lib/supabase/client";
-import { errorMessage, loadProfile, type Profile, type ProfileField } from "@/lib/account/profile";
+import { errorMessage, loadProfile, technicalDetail, type Profile, type ProfileField } from "@/lib/account/profile";
 import { safeNextPath } from "@/lib/account/registrations";
 import { LoginPanel } from "./LoginPanel";
 import { ProfileForm } from "./ProfileForm";
@@ -49,7 +49,8 @@ export function AccountApp() {
   const [nextPath] = useState(readNextPath);
   const [session, setSession] = useState<Session | null | undefined>(undefined);
   const [data, setData] = useState<{ profile: Profile; missing: ProfileField[] } | null>(null);
-  const [loadError, setLoadError] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<{ message: string; detail: string } | null>(null);
+  const [signingOut, setSigningOut] = useState(false);
   const [redirectError] = useState(readRedirectError);
 
   useEffect(() => {
@@ -76,7 +77,7 @@ export function AccountApp() {
         setLoadError(null);
       },
       (err) => {
-        if (!cancelled) setLoadError(errorMessage(err));
+        if (!cancelled) setLoadError({ message: errorMessage(err), detail: technicalDetail(err) });
       }
     );
     return () => {
@@ -107,10 +108,27 @@ export function AccountApp() {
   if (loadError) {
     return (
       <Panel title="Non riusciamo a caricare il tuo profilo">
-        <Notice tone="error">{loadError}</Notice>
-        <button type="button" onClick={refresh} className="self-start text-sm text-gold-light underline underline-offset-2">
-          Riprova
-        </button>
+        <Notice tone="error">{loadError.message}</Notice>
+        <p className="break-words text-xs text-muted/80">Dettaglio tecnico: {loadError.detail}</p>
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+          <button type="button" onClick={refresh} className="text-sm font-semibold text-gold-light underline underline-offset-2">
+            Riprova
+          </button>
+          {/* Esce solo da questo dispositivo, anche se Supabase non risponde: così non si resta bloccati. */}
+          <button
+            type="button"
+            disabled={signingOut}
+            onClick={async () => {
+              setSigningOut(true);
+              await getSupabase().auth.signOut({ scope: "local" });
+              setLoadError(null);
+              setSigningOut(false);
+            }}
+            className="text-sm text-muted underline underline-offset-2 hover:text-foreground"
+          >
+            Esci e accedi di nuovo
+          </button>
+        </div>
       </Panel>
     );
   }

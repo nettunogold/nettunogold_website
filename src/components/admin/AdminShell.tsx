@@ -22,6 +22,7 @@ import { Button } from "@/components/ui/Button";
 import { Panel, Spinner } from "@/components/account/ui";
 import { getSupabase, isSupabaseConfigured } from "@/lib/supabase/client";
 import { isAdmin } from "@/lib/admin/admin";
+import { technicalDetail } from "@/lib/account/profile";
 import { cn } from "@/lib/utils";
 
 // Pannello di gestione unico, riservato agli admin (D8).
@@ -222,7 +223,9 @@ function Gate({ children }: { children: React.ReactNode }) {
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<Session | null | undefined>(undefined);
-  const [admin, setAdmin] = useState<{ userId: string; ok: boolean } | null>(null);
+  // error: la verifica non è riuscita (diverso da «non sei admin»).
+  const [admin, setAdmin] = useState<{ userId: string; ok: boolean; error?: string } | null>(null);
+  const [checkTick, setCheckTick] = useState(0);
   const pathname = usePathname();
 
   useEffect(() => {
@@ -239,12 +242,12 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     let cancelled = false;
     isAdmin().then(
       (ok) => !cancelled && setAdmin({ userId, ok }),
-      () => !cancelled && setAdmin({ userId, ok: false })
+      (err) => !cancelled && setAdmin({ userId, ok: false, error: technicalDetail(err) })
     );
     return () => {
       cancelled = true;
     };
-  }, [userId]);
+  }, [userId, checkTick]);
 
   if (!isSupabaseConfigured) {
     return (
@@ -273,6 +276,37 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         <Panel title="Accedi" subtitle="Il pannello è riservato agli amministratori del club. Accedi con il tuo account.">
           <Button href={`/account?next=${encodeURIComponent(pathname)}`} className="w-full">
             Accedi
+          </Button>
+        </Panel>
+      </Gate>
+    );
+  }
+
+  if (checked?.error) {
+    return (
+      <Gate>
+        <Panel title="Non riusciamo a verificare l'accesso" subtitle="Il controllo del tuo account non è riuscito. Riprova tra poco.">
+          <p className="break-words text-xs text-muted/80">Dettaglio tecnico: {checked.error}</p>
+          <Button
+            type="button"
+            className="w-full"
+            onClick={() => {
+              setAdmin(null);
+              setCheckTick((t) => t + 1);
+            }}
+          >
+            Riprova
+          </Button>
+          <Button
+            type="button"
+            variant="secondary"
+            className="w-full"
+            onClick={async () => {
+              await getSupabase().auth.signOut({ scope: "local" });
+              setAdmin(null);
+            }}
+          >
+            Esci e accedi di nuovo
           </Button>
         </Panel>
       </Gate>
