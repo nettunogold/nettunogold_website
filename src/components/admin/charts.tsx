@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Table2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-// Grafici semplici del Portale tornei, disegnati a mano in SVG (niente
+// Grafici semplici della Panoramica, disegnati a mano in SVG (niente
 // librerie). Regole: segni sottili, griglia appena visibile, testi sempre nei
 // colori del testo (mai nel colore della serie), dettaglio al passaggio del
 // mouse o al tocco, e una vista a tabella per chi preferisce i numeri.
@@ -142,109 +142,7 @@ function SimpleTable({ head, rows }: { head: string[]; rows: (string | number)[]
   );
 }
 
-// --- Barre giornaliere --------------------------------------------------------
-
-export type BarDatum = { key: string; label: string; longLabel: string; value: number };
-
-/** Barre verticali di una sola serie (es. iscrizioni per giorno). */
-export function DailyBars({
-  title,
-  subtitle,
-  data,
-  unit,
-  height = 180,
-}: {
-  title: string;
-  subtitle?: string;
-  data: BarDatum[];
-  unit: [singolare: string, plurale: string];
-  height?: number;
-}) {
-  const [ref, width] = useWidth<HTMLDivElement>();
-  const [hover, setHover] = useState<number | null>(null);
-  const max = Math.max(0, ...data.map((d) => d.value));
-  const ticks = niceTicks(max);
-  const top = ticks.at(-1)!;
-  const plotW = Math.max(0, width - M.left - M.right);
-  const plotH = height - M.top - M.bottom;
-  const band = data.length ? plotW / data.length : 0;
-  const barW = Math.max(2, Math.min(24, band - 2));
-  const y = (v: number) => M.top + plotH - (v / top) * plotH;
-  const words = (v: number) => `${v} ${v === 1 ? unit[0] : unit[1]}`;
-  // Etichette dell'asse orizzontale: poche, senza sovrapporsi.
-  const every = Math.max(1, Math.ceil(data.length / Math.max(2, Math.floor(plotW / 64))));
-  const total = data.reduce((s, d) => s + d.value, 0);
-
-  return (
-    <ChartFrame
-      title={title}
-      subtitle={subtitle}
-      table={<SimpleTable head={["Giorno", unit[1]]} rows={[...data].reverse().map((d) => [d.longLabel, d.value])} />}
-    >
-      <div ref={ref} className="relative w-full" style={{ height }}>
-        {width > 0 && (
-          <svg
-            width={width}
-            height={height}
-            role="img"
-            aria-label={`${title}: ${words(total)} in totale, massimo ${max} in un giorno.`}
-            onMouseLeave={() => setHover(null)}
-          >
-            {ticks.map((t) => (
-              <g key={t}>
-                <line x1={M.left} x2={width - M.right} y1={y(t)} y2={y(t)} stroke={GRID} strokeWidth={1} />
-                <text x={M.left - 8} y={y(t)} dy="0.32em" textAnchor="end" fontSize={10} fill={AXIS_TEXT} className="tabular-nums">
-                  {t}
-                </text>
-              </g>
-            ))}
-            {data.map((d, i) => {
-              const x = M.left + i * band + (band - barW) / 2;
-              const h = y(0) - y(d.value);
-              const r = Math.min(4, barW / 2, h);
-              const y0 = y(0);
-              const yt = y(d.value);
-              return (
-                <g key={d.key}>
-                  {d.value > 0 && (
-                    <path
-                      d={`M${x},${y0} V${yt + r} Q${x},${yt} ${x + r},${yt} H${x + barW - r} Q${x + barW},${yt} ${x + barW},${yt + r} V${y0} Z`}
-                      fill={SERIES_GOLD}
-                      opacity={hover === null || hover === i ? 1 : 0.45}
-                    />
-                  )}
-                  {i % every === 0 && (
-                    <text x={x + barW / 2} y={height - 8} textAnchor="middle" fontSize={10} fill={AXIS_TEXT}>
-                      {d.label}
-                    </text>
-                  )}
-                  {/* Area sensibile più grande della barra */}
-                  <rect
-                    x={M.left + i * band}
-                    y={M.top}
-                    width={band}
-                    height={plotH}
-                    fill="transparent"
-                    onMouseEnter={() => setHover(i)}
-                    onTouchStart={() => setHover(i)}
-                  />
-                </g>
-              );
-            })}
-          </svg>
-        )}
-        {hover !== null && data[hover] && (
-          <Tooltip x={M.left + hover * band + band / 2} y={y(data[hover].value)} width={width}>
-            <p className="text-muted">{data[hover].longLabel}</p>
-            <p className="font-semibold text-foreground">{words(data[hover].value)}</p>
-          </Tooltip>
-        )}
-      </div>
-    </ChartFrame>
-  );
-}
-
-// --- Andamento iscrizioni di un torneo ---------------------------------------
+// --- Andamento iscrizioni di un torneo ----------------------------------------
 
 export type Cumulative = { label: string; color: string; byDay: Map<number, number>; lastDay: number };
 

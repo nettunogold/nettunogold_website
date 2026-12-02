@@ -57,6 +57,8 @@ const nextConfig: NextConfig = {
     return [
       { source: "/servizi", destination: "/il-club#la-sala", permanent: true },
       { source: "/staff", destination: "/admin", permanent: false },
+      // La sezione «Palinsesto» del pannello si chiama «Tornei» (2/12/2026).
+      { source: "/admin/palinsesto", destination: "/admin/tornei", permanent: false },
     ];
   },
 };

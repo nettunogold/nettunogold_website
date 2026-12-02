@@ -1,7 +1,7 @@
 import { getSupabase } from "@/lib/supabase/client";
 import { adminErrorMessage } from "./admin";
 
-// Contenuti del sito gestiti dal pannello /admin: tornei (Palinsesto), series,
+// Contenuti del sito gestiti dal pannello /admin: tornei (sezione Tornei), series,
 // news e classifiche. Si leggono direttamente dalle tabelle (gli admin vedono
 // anche le bozze) e si salvano con le funzioni admin_save_* del database, che
 // controllano i dati e scrivono nel registro. Dopo ogni modifica il sito

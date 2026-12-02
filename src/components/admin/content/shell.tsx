@@ -48,7 +48,7 @@ export function ListHeader({
   newLabel,
 }: {
   title: string;
-  subtitle: string;
+  subtitle?: string;
   newHref: string;
   newLabel: string;
 }) {

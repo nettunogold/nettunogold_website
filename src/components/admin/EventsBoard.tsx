@@ -1,23 +1,17 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ChevronDown, ChevronLeft, Download, Mail, Phone, RotateCcw, UserMinus } from "lucide-react";
+import { ChevronLeft, Download, Users } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Notice, Spinner } from "@/components/account/ui";
-import { formatPhone } from "@/lib/account/profile";
 import {
   adminErrorMessage,
   adminEventRegistrations,
   adminEvents,
   adminEventTimeline,
-  adminRemoveRegistration,
-  adminRestoreRegistration,
-  exportRegistrations,
-  fmtBirth,
   fmtDate,
-  fmtDateTime,
   fmtEventShort,
   type AdminEvent,
   type AdminRegistration,
@@ -25,12 +19,15 @@ import {
 } from "@/lib/admin/admin";
 import { cn } from "@/lib/utils";
 import { CumulativeLines, SERIES_BLUE, SERIES_GOLD, type Cumulative } from "./charts";
-import { SearchInput, Tag, TextAction } from "./parts";
+import { downloadRegistrationsExcel } from "./EventRegistrations";
+import { Tag } from "./parts";
 
-// Tornei del Portale: elenco con numero di iscritti, e per il torneo scelto
-// andamento delle iscrizioni, lista iscritti, Excel, rimozione e ripristino.
-// Su telefono si vede una cosa alla volta (elenco oppure torneo), su computer
-// le due colonne affiancate.
+// Tornei della Panoramica: elenco dei prossimi o dei passati (si sceglie con
+// due pulsanti) e, per il torneo scelto, iscritti, andamento, «Lista iscritti»
+// ed Excel. Su telefono si vede una cosa alla volta (elenco oppure torneo), su
+// computer le due colonne affiancate.
+
+type Tab = "upcoming" | "past";
 
 /** Data in ora italiana come AAAA-MM-GG. */
 const romeDay = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Rome" }).format(d);
@@ -39,190 +36,82 @@ const daysBetween = (from: string, to: string) => Math.round((Date.parse(`${to}T
 // Oltre questo, i giorni più lontani si sommano nel primo punto del grafico.
 const MAX_CHART_DAYS = 45;
 
+function EventTag({ event, long }: { event: AdminEvent; long?: boolean }) {
+  if (event.removed) return <Tag tone="red">Eliminato</Tag>;
+  if (!event.published) return <Tag tone="amber">Bozza</Tag>;
+  if (event.registrations_open) return <Tag tone="gold">{long ? "Iscrizioni online aperte" : "Online"}</Tag>;
+  return long ? <Tag tone="muted">Iscrizioni online chiuse</Tag> : null;
+}
+
 function EventList({
-  events,
+  upcoming,
+  past,
+  tab,
+  onTab,
   selected,
   onSelect,
-  now,
 }: {
-  events: AdminEvent[];
+  upcoming: AdminEvent[];
+  past: AdminEvent[];
+  tab: Tab;
+  onTab: (t: Tab) => void;
   selected: string | null;
   onSelect: (key: string) => void;
-  now: number;
 }) {
-  const upcoming = events.filter((e) => new Date(e.starts_at).getTime() > now);
-  const past = events.filter((e) => new Date(e.starts_at).getTime() <= now).reverse();
-
-  const group = (title: string, list: AdminEvent[]) =>
-    list.length > 0 && (
-      <div className="flex flex-col gap-1.5">
-        <h3 className="px-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">{title}</h3>
-        {list.map((e) => (
+  const list = tab === "upcoming" ? upcoming : past;
+  const tabs: { key: Tab; label: string; count: number }[] = [
+    { key: "upcoming", label: "Prossimi", count: upcoming.length },
+    { key: "past", label: "Passati", count: past.length },
+  ];
+  return (
+    <div className="flex flex-col gap-3">
+      <div role="tablist" aria-label="Quali tornei mostrare" className="grid grid-cols-2 gap-1 rounded-2xl bg-white/[0.04] p-1">
+        {tabs.map((t) => (
           <button
-            key={e.key}
+            key={t.key}
             type="button"
-            onClick={() => onSelect(e.key)}
-            aria-current={selected === e.key ? "true" : undefined}
+            role="tab"
+            aria-selected={tab === t.key}
+            onClick={() => onTab(t.key)}
             className={cn(
-              "flex items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-left transition-colors",
-              selected === e.key ? "border-gold/40 bg-gold/[0.08]" : "border-transparent hover:bg-white/[0.04]"
+              "inline-flex min-h-10 items-center justify-center gap-2 rounded-xl text-sm font-semibold transition-colors",
+              tab === t.key ? "bg-gold/15 text-gold-light" : "text-foreground/70 hover:text-foreground"
             )}
           >
-            <span className="flex min-w-0 flex-col gap-0.5">
-              <span className="truncate font-semibold text-foreground">{e.title}</span>
-              <span className="flex flex-wrap items-center gap-1.5 text-xs text-muted">
-                {fmtEventShort(e.starts_at)}
-                {e.removed ? (
-                  <Tag tone="red">Eliminato</Tag>
-                ) : !e.published ? (
-                  <Tag tone="amber">Bozza</Tag>
-                ) : e.registrations_open ? (
-                  <Tag tone="gold">Online</Tag>
-                ) : null}
-              </span>
-            </span>
-            <span className="flex shrink-0 flex-col items-end">
-              <span className="font-display text-xl font-bold tabular-nums text-foreground">{e.registered_count}</span>
-              <span className="text-[10px] uppercase tracking-wider text-muted">iscritti</span>
-            </span>
+            {t.label}
+            <span className={cn("text-xs tabular-nums", tab === t.key ? "text-gold-light/80" : "text-muted")}>{t.count}</span>
           </button>
         ))}
       </div>
-    );
-
-  if (events.length === 0) {
-    return <p className="p-4 text-sm text-muted">Nessun torneo nel database.</p>;
-  }
-  return (
-    <div className="flex flex-col gap-5">
-      {group("Prossimi", upcoming)}
-      {group("Passati", past)}
-    </div>
-  );
-}
-
-function RegistrationRow({
-  reg,
-  busy,
-  onRemove,
-  onRestore,
-}: {
-  reg: AdminRegistration;
-  busy: boolean;
-  onRemove: (reason: string) => void;
-  onRestore: () => void;
-}) {
-  const [confirm, setConfirm] = useState(false);
-  const [reason, setReason] = useState("");
-  const removed = reg.status === "removed";
-  const name = reg.user_id ? `${reg.last_name ?? ""} ${reg.first_name ?? ""}`.trim() || "—" : "Account eliminato";
-
-  return (
-    <li className={cn("flex flex-col gap-3 border-b border-white/[0.06] py-4 last:border-b-0", removed && "opacity-60")}>
-      <div className="flex flex-wrap items-start justify-between gap-3 sm:flex-nowrap">
-        <div className="flex min-w-0 flex-col gap-1 sm:flex-1">
-          <span className="flex flex-wrap items-center gap-2">
-            <span className={cn("font-semibold text-foreground", removed && "line-through")}>{name}</span>
-            {reg.possible_duplicate && <Tag tone="amber">Possibile doppione</Tag>}
-            {reg.account_status === "blocked" && <Tag tone="red">Bloccato</Tag>}
-            {removed && <Tag tone="muted">Rimosso</Tag>}
-            {reg.source === "app" && <Tag tone="muted">App</Tag>}
-          </span>
-          <span className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
-            {reg.phone && (
-              <a href={`tel:${reg.phone}`} className="inline-flex items-center gap-1 hover:text-gold-light">
-                <Phone size={12} aria-hidden />
-                {formatPhone(reg.phone)}
-              </a>
-            )}
-            {reg.email && (
-              <a href={`mailto:${reg.email}`} className="inline-flex min-w-0 items-center gap-1 break-all hover:text-gold-light">
-                <Mail size={12} aria-hidden />
-                {reg.email}
-              </a>
-            )}
-            {reg.birth_date && <span>Nato il {fmtBirth(reg.birth_date)}</span>}
-            <span>Iscritto il {fmtDateTime(reg.registered_at)}</span>
-          </span>
-        </div>
-        {reg.user_id && !confirm && (
-          <div className="shrink-0">
-            {removed ? (
-              <TextAction onClick={onRestore} disabled={busy}>
-                <RotateCcw size={13} aria-hidden />
-                Ripristina
-              </TextAction>
-            ) : (
-              <TextAction onClick={() => setConfirm(true)} danger disabled={busy}>
-                <UserMinus size={13} aria-hidden />
-                Rimuovi
-              </TextAction>
-            )}
-          </div>
-        )}
-      </div>
-      {confirm && (
-        <div className="flex flex-col gap-2 rounded-2xl border border-red-400/20 bg-red-500/[0.05] p-3 sm:flex-row sm:items-center">
-          <input
-            className="field min-h-[40px] flex-1 py-1.5 text-sm"
-            placeholder="Motivo (facoltativo, resta nel registro)"
-            value={reason}
-            onChange={(e) => setReason(e.target.value)}
-            maxLength={200}
-          />
-          <div className="flex gap-2">
-            <TextAction
-              danger
-              disabled={busy}
-              onClick={() => {
-                onRemove(reason);
-                setConfirm(false);
-                setReason("");
-              }}
+      {list.length === 0 ? (
+        <p className="px-3 py-4 text-sm text-muted">{tab === "upcoming" ? "Nessun torneo in programma." : "Nessun torneo passato."}</p>
+      ) : (
+        <div className="flex flex-col gap-1.5" role="tabpanel">
+          {list.map((e) => (
+            <button
+              key={e.key}
+              type="button"
+              onClick={() => onSelect(e.key)}
+              aria-current={selected === e.key ? "true" : undefined}
+              className={cn(
+                "flex items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-left transition-colors",
+                selected === e.key ? "border-gold/40 bg-gold/[0.08]" : "border-transparent hover:bg-white/[0.04]"
+              )}
             >
-              {busy ? <Spinner className="h-3 w-3" /> : null}
-              Conferma rimozione
-            </TextAction>
-            <TextAction onClick={() => setConfirm(false)}>Annulla</TextAction>
-          </div>
-        </div>
-      )}
-    </li>
-  );
-}
-
-/** Chi ha annullato da solo: elenco a parte, chiuso di default. */
-function CancelledList({ regs }: { regs: AdminRegistration[] }) {
-  const [open, setOpen] = useState(false);
-  if (regs.length === 0) return null;
-  return (
-    <div className="flex flex-col gap-2 border-t border-white/[0.06] pt-4">
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        aria-expanded={open}
-        className="flex min-h-10 items-center gap-2 self-start text-sm font-semibold text-muted transition-colors hover:text-foreground"
-      >
-        <ChevronDown size={16} aria-hidden className={cn("transition-transform", open && "rotate-180")} />
-        Hanno annullato ({regs.length})
-      </button>
-      {open && (
-        <ul className="flex flex-col">
-          {regs.map((r, i) => (
-            <li
-              key={r.user_id ?? `anon-${i}`}
-              className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-white/[0.04] py-2.5 text-sm last:border-b-0"
-            >
-              <span className="text-foreground/85">
-                {r.user_id ? `${r.last_name ?? ""} ${r.first_name ?? ""}`.trim() || "—" : "Account eliminato"}
+              <span className="flex min-w-0 flex-col gap-0.5">
+                <span className="truncate font-semibold text-foreground">{e.title}</span>
+                <span className="flex flex-wrap items-center gap-1.5 text-xs text-muted">
+                  {fmtEventShort(e.starts_at)}
+                  <EventTag event={e} />
+                </span>
               </span>
-              <span className="text-xs text-muted">
-                iscritto il {fmtDate(r.registered_at)}
-                {r.cancelled_at && ` · annullato il ${fmtDateTime(r.cancelled_at)}`}
+              <span className="flex shrink-0 flex-col items-end">
+                <span className="font-display text-xl font-bold tabular-nums text-foreground">{e.registered_count}</span>
+                <span className="text-[10px] uppercase tracking-wider text-muted">iscritti</span>
               </span>
-            </li>
+            </button>
           ))}
-        </ul>
+        </div>
       )}
     </div>
   );
@@ -275,13 +164,11 @@ function TimelineChart({ timeline }: { timeline: EventTimeline }) {
   );
 }
 
-function EventDetail({ event, onChanged, onBack }: { event: AdminEvent; onChanged: () => void; onBack: () => void }) {
+function EventDetail({ event, onBack }: { event: AdminEvent; onBack: () => void }) {
   const [regs, setRegs] = useState<AdminRegistration[] | null>(null);
   const [timeline, setTimeline] = useState<EventTimeline | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [filter, setFilter] = useState("");
-  const [busy, setBusy] = useState<string | null>(null);
-  const [reloadTick, setReloadTick] = useState(0);
+  const [excelNote, setExcelNote] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -297,31 +184,10 @@ function EventDetail({ event, onChanged, onBack }: { event: AdminEvent; onChange
     return () => {
       cancelled = true;
     };
-  }, [event.key, reloadTick]);
+  }, [event.key]);
 
-  const listed = useMemo(() => (regs ?? []).filter((r) => r.status !== "cancelled"), [regs]);
-  const cancelled = useMemo(() => (regs ?? []).filter((r) => r.status === "cancelled"), [regs]);
-  const shown = useMemo(() => {
-    const q = filter.trim().toLowerCase();
-    if (!q) return listed;
-    return listed.filter((r) => [r.first_name, r.last_name, r.email, r.phone].some((v) => v?.toLowerCase().includes(q)));
-  }, [listed, filter]);
-
-  async function act(userId: string, fn: () => Promise<void>) {
-    setBusy(userId);
-    setError(null);
-    try {
-      await fn();
-      setReloadTick((t) => t + 1);
-      onChanged();
-    } catch (err) {
-      setError(adminErrorMessage(err));
-    }
-    setBusy(null);
-  }
-
-  const active = listed.filter((r) => r.status === "registered").length;
-  const removedCount = listed.length - active;
+  const active = regs?.filter((r) => r.status === "registered").length ?? null;
+  const cancelledCount = regs?.filter((r) => r.status === "cancelled").length ?? null;
 
   return (
     <div className="flex flex-col gap-4">
@@ -334,85 +200,62 @@ function EventDetail({ event, onChanged, onBack }: { event: AdminEvent; onChange
       </button>
 
       <div className="card-static flex flex-col gap-6 p-4 sm:p-7">
-        <header className="flex flex-wrap items-start justify-between gap-4">
-          <div className="flex flex-col gap-1.5">
-            <h2 className="font-display text-xl font-bold tracking-tight text-foreground sm:text-2xl">{event.title}</h2>
-            <p className="flex flex-wrap items-center gap-2 text-sm text-muted first-letter:uppercase">
-              {fmtEventShort(event.starts_at)}
-              {event.removed ? (
-                <Tag tone="red">Eliminato</Tag>
-              ) : !event.published ? (
-                <Tag tone="amber">Bozza</Tag>
-              ) : event.registrations_open ? (
-                <Tag tone="gold">Iscrizioni online aperte</Tag>
-              ) : (
-                <Tag tone="muted">Iscrizioni online chiuse</Tag>
-              )}
-            </p>
-          </div>
-          <Button
-            type="button"
-            size="sm"
-            onClick={() => regs && exportRegistrations(event, regs)}
-            disabled={!regs || active === 0}
-          >
-            <Download size={16} aria-hidden />
-            Scarica Excel
-          </Button>
+        <header className="flex flex-col gap-1.5">
+          <h2 className="font-display text-xl font-bold tracking-tight text-foreground sm:text-2xl">{event.title}</h2>
+          <p className="flex flex-wrap items-center gap-2 text-sm text-muted first-letter:uppercase">
+            {fmtEventShort(event.starts_at)}
+            <EventTag event={event} long />
+          </p>
         </header>
 
-        <dl className="grid grid-cols-3 gap-3">
-          {[
-            { label: "Iscritti", value: regs ? active : "…" },
-            { label: "Hanno annullato", value: regs ? cancelled.length : "…" },
-            { label: "Rimossi dal club", value: regs ? removedCount : "…" },
-          ].map((s) => (
-            <div key={s.label} className="flex flex-col gap-0.5 rounded-2xl border border-white/[0.06] px-3 py-2.5 sm:px-4">
-              <dt className="text-[11px] text-muted sm:text-xs">{s.label}</dt>
-              <dd className="font-display text-2xl font-bold text-foreground">{s.value}</dd>
-            </div>
-          ))}
-        </dl>
+        {/* Il numero che conta è quello degli iscritti; chi ha annullato è un'informazione in più. */}
+        <div className="flex flex-col gap-1">
+          <p className="flex items-baseline gap-2">
+            <span className="font-display text-4xl font-bold tabular-nums tracking-tight text-foreground">{active ?? "…"}</span>
+            <span className="text-sm font-semibold text-foreground/80">{active === 1 ? "iscritto" : "iscritti"}</span>
+          </p>
+          {cancelledCount != null && (
+            <p className="text-xs text-muted">
+              {cancelledCount === 0 ? "Nessuno ha annullato" : cancelledCount === 1 ? "1 ha annullato" : `${cancelledCount} hanno annullato`}
+            </p>
+          )}
+        </div>
+
+        {error && <Notice tone="error">{error}</Notice>}
 
         {timeline && <TimelineChart timeline={timeline} />}
 
         <p className="text-xs leading-relaxed text-muted">
           {!event.registrations_open && !event.removed && "Iscrizioni online spente per questo torneo. "}
           <Link
-            href={`/admin/palinsesto?torneo=${encodeURIComponent(event.key)}`}
+            href={`/admin/tornei?torneo=${encodeURIComponent(event.key)}`}
             className="font-semibold text-gold-light underline underline-offset-2"
           >
-            Modifica il torneo nel Palinsesto
+            Modifica il torneo
           </Link>
           {!event.registrations_open && !event.removed && " per accenderle."}
         </p>
-      </div>
 
-      <div className="card-static flex flex-col gap-4 p-4 sm:p-7">
-        <h3 className="text-sm font-semibold text-foreground">Lista iscritti</h3>
-        {listed.length > 6 && <SearchInput value={filter} onChange={setFilter} placeholder="Cerca tra gli iscritti" />}
-        {error && <Notice tone="error">{error}</Notice>}
-
-        {regs === null && !error ? (
-          <div className="flex justify-center py-8 text-gold-light">
-            <Spinner className="h-5 w-5" />
+        <div className="flex flex-col gap-3">
+          <div className="grid grid-cols-2 gap-3">
+            {/* Sui telefoni più stretti (sotto 360 px) solo il testo, senza icona. */}
+            <Button href={`/admin/iscritti?torneo=${encodeURIComponent(event.key)}`} variant="secondary" size="sm" className="w-full px-3">
+              <Users size={16} aria-hidden className="max-[359px]:hidden" />
+              Lista iscritti
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              className="w-full px-3"
+              disabled={!regs}
+              onClick={() => regs && setExcelNote(downloadRegistrationsExcel(event, regs))}
+            >
+              <Download size={16} aria-hidden className="max-[359px]:hidden" />
+              Scarica Excel
+            </Button>
           </div>
-        ) : shown.length === 0 ? (
-          <p className="py-2 text-sm text-muted">{filter ? "Nessun iscritto corrisponde alla ricerca." : "Ancora nessun iscritto."}</p>
-        ) : (
-          <ul className="-my-2 flex flex-col">
-            {shown.map((r, i) => (
-              <RegistrationRow
-                key={r.user_id ?? `anon-${i}`}
-                reg={r}
-                busy={busy === r.user_id}
-                onRemove={(reason) => r.user_id && act(r.user_id, () => adminRemoveRegistration(event.key, r.user_id!, reason))}
-                onRestore={() => r.user_id && act(r.user_id, () => adminRestoreRegistration(event.key, r.user_id!))}
-              />
-            ))}
-          </ul>
-        )}
-        <CancelledList regs={cancelled} />
+          {excelNote && <Notice tone="error">{excelNote}</Notice>}
+        </div>
       </div>
     </div>
   );
@@ -427,7 +270,8 @@ export function EventsBoard({ selectedKey }: { selectedKey: string | null }) {
   const pathname = usePathname();
   const [loaded, setLoaded] = useState<{ events: AdminEvent[]; now: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [reloadTick, setReloadTick] = useState(0);
+  // null = non ancora scelto: si parte dalla scheda del torneo aperto.
+  const [tab, setTab] = useState<Tab | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -438,7 +282,7 @@ export function EventsBoard({ selectedKey }: { selectedKey: string | null }) {
     return () => {
       cancelled = true;
     };
-  }, [reloadTick]);
+  }, []);
 
   function select(key: string | null) {
     router.push(key ? `${pathname}?torneo=${encodeURIComponent(key)}` : pathname, { scroll: false });
@@ -454,11 +298,15 @@ export function EventsBoard({ selectedKey }: { selectedKey: string | null }) {
     );
   }
 
-  // Su computer, senza scelta, si apre il prossimo torneo.
-  const fallback =
-    loaded.events.find((e) => new Date(e.starts_at).getTime() > loaded.now) ?? loaded.events.at(-1) ?? null;
+  const isPast = (e: AdminEvent) => new Date(e.starts_at).getTime() <= loaded.now;
+  const upcoming = loaded.events.filter((e) => !isPast(e));
+  const past = loaded.events.filter(isPast).reverse();
+
+  // Su computer, senza scelta, si apre il prossimo torneo (o l'ultimo passato).
+  const fallback = upcoming[0] ?? past[0] ?? null;
   const chosen = loaded.events.find((e) => e.key === selectedKey) ?? null;
   const event = chosen ?? fallback;
+  const shownTab: Tab = tab ?? (event && isPast(event) ? "past" : "upcoming");
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,320px)_minmax(0,1fr)]">
@@ -468,16 +316,15 @@ export function EventsBoard({ selectedKey }: { selectedKey: string | null }) {
           chosen && "hidden"
         )}
       >
-        <EventList events={loaded.events} selected={event?.key ?? null} onSelect={select} now={loaded.now} />
+        {loaded.events.length === 0 ? (
+          <p className="p-4 text-sm text-muted">Nessun torneo nel database.</p>
+        ) : (
+          <EventList upcoming={upcoming} past={past} tab={shownTab} onTab={setTab} selected={event?.key ?? null} onSelect={select} />
+        )}
       </div>
       <div className={cn(!chosen && "hidden lg:block")}>
         {event ? (
-          <EventDetail
-            key={event.key}
-            event={event}
-            onChanged={() => setReloadTick((t) => t + 1)}
-            onBack={() => select(null)}
-          />
+          <EventDetail key={event.key} event={event} onBack={() => select(null)} />
         ) : (
           <div className="card-static p-6 text-sm text-muted">Scegli un torneo dall&apos;elenco.</div>
         )}

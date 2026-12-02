@@ -52,7 +52,7 @@ import {
 } from "./shell";
 
 // Series / festival su più giorni. I tornei (flight) si collegano dalla
-// scheda del torneo nel Palinsesto.
+// scheda del torneo nella sezione Tornei.
 
 const BASE = "/admin/serie";
 
@@ -109,7 +109,7 @@ function SeriesList({ series, events }: { series: SeriesRow[]; events: EventRow[
     <>
       <ListHeader
         title="Series"
-        subtitle="Festival e circuiti su più giorni, con la loro pagina. I tornei si collegano dal Palinsesto."
+        subtitle="Festival e circuiti su più giorni, con la loro pagina. I tornei si collegano dalla sezione Tornei."
         newHref={`${BASE}?nuovo=1`}
         newLabel="Nuova series"
       />
@@ -302,9 +302,9 @@ function SeriesEditor({ row, flights, onSaved }: { row: SeriesRow | null; flight
         <Section title="Tornei della series">
           {flights.length === 0 ? (
             <p className="text-sm text-muted">
-              Nessun torneo collegato. Per aggiungerne uno apri il torneo nel{" "}
-              <Link href="/admin/palinsesto" className="font-semibold text-gold-light underline underline-offset-2">
-                Palinsesto
+              Nessun torneo collegato. Per aggiungerne uno apri il torneo nella sezione{" "}
+              <Link href="/admin/tornei" className="font-semibold text-gold-light underline underline-offset-2">
+                Tornei
               </Link>{" "}
               e scegli questa series.
             </p>
@@ -315,7 +315,7 @@ function SeriesEditor({ row, flights, onSaved }: { row: SeriesRow | null; flight
                 return (
                   <li key={e.key}>
                     <Link
-                      href={`/admin/palinsesto?torneo=${encodeURIComponent(e.key)}`}
+                      href={`/admin/tornei?torneo=${encodeURIComponent(e.key)}`}
                       className="flex items-center gap-3 py-3 text-sm transition-colors hover:text-gold-light"
                     >
                       <span className="w-24 shrink-0 tabular-nums text-muted">
@@ -352,7 +352,7 @@ function SeriesEditor({ row, flights, onSaved }: { row: SeriesRow | null; flight
           message={
             <>
               Eliminare la series «{row.title}»?
-              {flights.length > 0 && ` I suoi ${flights.length} tornei restano nel palinsesto, come tornei singoli.`}
+              {flights.length > 0 && ` I suoi ${flights.length} tornei restano tra i tornei, come tornei singoli.`}
             </>
           }
         />

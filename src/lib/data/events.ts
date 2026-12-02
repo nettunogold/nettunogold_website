@@ -4,7 +4,7 @@ import { num, romeDateTime, selectPublic } from "@/lib/data/db";
 import { todayISO } from "@/lib/today";
 
 // Tornei pubblicati, letti dal database (tabella events). Si gestiscono dal
-// Palinsesto del pannello /admin.
+// sezione Tornei del pannello /admin.
 // "key": chiave stabile del torneo, scelta alla creazione: le iscrizioni e il
 // link fisso /t/<key> usano quella, perché lo slug cambia con titolo e data.
 export type EventWithKey = Event & { key: string };

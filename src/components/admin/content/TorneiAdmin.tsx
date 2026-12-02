@@ -19,7 +19,7 @@ import {
 } from "@/lib/admin/content";
 import { romeDateTime, todayISO } from "@/lib/today";
 import { cn } from "@/lib/utils";
-import { Tag } from "../parts";
+import { SearchInput, Tag } from "../parts";
 import {
   amountText,
   DateField,
@@ -53,12 +53,14 @@ import {
   type SaveState,
 } from "./shell";
 
-// Palinsesto: i tornei del singolo giorno. Elenco con filtri e modulo di
-// modifica nella stessa pagina (?torneo=<chiave>, ?nuovo=1, ?duplica=<chiave>).
+// Sezione «Tornei»: i tornei del singolo giorno. Elenco con ricerca e filtri,
+// modulo di modifica nella stessa pagina (?torneo=<chiave>, ?nuovo=1,
+// ?duplica=<chiave>). I tornei eliminati non compaiono qui: si ritrovano nella
+// Panoramica (con le loro iscrizioni) e da lì si possono rimettere sul sito.
 
-const BASE = "/admin/palinsesto";
+const BASE = "/admin/tornei";
 
-type Filter = "upcoming" | "drafts" | "past" | "removed";
+type Filter = "upcoming" | "past" | "drafts";
 
 const dayLabel = new Intl.DateTimeFormat("it-IT", { timeZone: "Europe/Rome", weekday: "short", day: "numeric", month: "short" });
 
@@ -66,13 +68,34 @@ function eventDay(row: EventRow) {
   return romeDateTime(row.starts_at).date;
 }
 
-function filterOf(row: EventRow, today: string): Filter {
-  if (row.removed) return "removed";
+function filterOf(row: EventRow, today: string): Filter | null {
+  if (row.removed) return null;
   if (!row.published) return "drafts";
   return eventDay(row) >= today ? "upcoming" : "past";
 }
 
-export function Palinsesto() {
+/** Minuscole, senza accenti e punteggiatura: «Mid Week 8/MAX» → «mid week 8 max». */
+function normalize(text: string): string {
+  return text
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+/**
+ * Ricerca per nome non esatta: ogni parola scritta deve comparire nel nome,
+ * anche solo in parte e in qualsiasi ordine («8», «max mid», «wee» trovano
+ * «Mid Week 8/MAX»).
+ */
+function matchesQuery(title: string, words: string[]): boolean {
+  if (words.length === 0) return true;
+  const name = normalize(title);
+  return words.every((w) => name.includes(w));
+}
+
+export function TorneiAdmin() {
   const params = useSearchParams();
   const editKey = params.get("torneo");
   const copyKey = params.get("duplica");
@@ -93,7 +116,7 @@ export function Palinsesto() {
         <div className="flex flex-col gap-4">
           <Notice tone="error">Questo torneo non esiste più: forse è stato eliminato.</Notice>
           <Link href={BASE} className="text-sm font-semibold text-gold-light underline underline-offset-2">
-            Torna al palinsesto
+            Torna ai tornei
           </Link>
         </div>
       );
@@ -117,43 +140,44 @@ export function Palinsesto() {
 function EventList({ events }: { events: EventRow[] }) {
   const today = todayISO();
   const [filter, setFilter] = useState<Filter>("upcoming");
+  const [query, setQuery] = useState("");
+  const words = useMemo(() => normalize(query).split(" ").filter(Boolean), [query]);
   const groups = useMemo(() => {
-    const g: Record<Filter, EventRow[]> = { upcoming: [], drafts: [], past: [], removed: [] };
-    for (const e of events) g[filterOf(e, today)].push(e);
+    const g: Record<Filter, EventRow[]> = { upcoming: [], past: [], drafts: [] };
+    for (const e of events) {
+      const f = filterOf(e, today);
+      if (f && matchesQuery(e.title, words)) g[f].push(e);
+    }
     g.past.reverse();
-    g.removed.reverse();
     return g;
-  }, [events, today]);
+  }, [events, today, words]);
 
   const shown = groups[filter];
   return (
     <>
-      <ListHeader
-        title="Palinsesto"
-        subtitle="I tornei del singolo giorno: crea, modifica, duplica. Le modifiche vanno sul sito in pochi secondi."
-        newHref={`${BASE}?nuovo=1`}
-        newLabel="Nuovo torneo"
-      />
+      <ListHeader title="Tornei" newHref={`${BASE}?nuovo=1`} newLabel="Nuovo torneo" />
       <div className="flex flex-col gap-4">
+        <div className="sm:max-w-sm">
+          <SearchInput value={query} onChange={setQuery} placeholder="Cerca un torneo per nome" />
+        </div>
         <FilterChips
           value={filter}
           onChange={setFilter}
           options={[
             { key: "upcoming", label: "In programma", count: groups.upcoming.length },
-            { key: "drafts", label: "Bozze", count: groups.drafts.length },
             { key: "past", label: "Passati", count: groups.past.length },
-            { key: "removed", label: "Eliminati", count: groups.removed.length },
+            { key: "drafts", label: "Bozze", count: groups.drafts.length },
           ]}
         />
         {shown.length === 0 ? (
           <EmptyList>
-            {filter === "upcoming"
-              ? "Nessun torneo in programma. Crea il prossimo con «Nuovo torneo»."
-              : filter === "drafts"
-                ? "Nessuna bozza."
+            {words.length > 0
+              ? `Nessun torneo trovato per «${query.trim()}» tra ${filter === "upcoming" ? "quelli in programma" : filter === "past" ? "i passati" : "le bozze"}.`
+              : filter === "upcoming"
+                ? "Nessun torneo in programma. Crea il prossimo con «Nuovo torneo»."
                 : filter === "past"
                   ? "Nessun torneo passato."
-                  : "Nessun torneo eliminato."}
+                  : "Nessuna bozza."}
           </EmptyList>
         ) : (
           <ul className="card-static divide-y divide-white/[0.06] overflow-hidden p-0">
@@ -428,14 +452,14 @@ function EventEditor({
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
       <EditorHeader
         backHref={BASE}
-        backLabel="Palinsesto"
+        backLabel="Tornei"
         title={title}
         tags={
           row ? (
             <>
               {row.removed ? <Tag tone="red">Eliminato</Tag> : row.published ? <Tag tone="gold">Pubblicato</Tag> : <Tag tone="amber">Bozza</Tag>}
               {registered > 0 && (
-                <Link href={`/admin?torneo=${encodeURIComponent(row.key)}`} className="inline-flex">
+                <Link href={`/admin/iscritti?torneo=${encodeURIComponent(row.key)}`} className="inline-flex">
                   <Tag tone="muted">
                     <Users size={12} className="mr-1" aria-hidden /> {registered} {registered === 1 ? "iscritto" : "iscritti"} · vedi
                   </Tag>
@@ -541,10 +565,10 @@ function EventEditor({
             registered > 0 ? (
               <>
                 Eliminare «{row.title}»? Ha {registered} {registered === 1 ? "iscritto" : "iscritti"}: il torneo sparisce dal
-                sito, ma le iscrizioni restano e potete rimetterlo quando volete.
+                sito e da questo elenco, ma resta nella Panoramica con i suoi iscritti, e da lì si può rimettere sul sito.
               </>
             ) : (
-              <>Eliminare «{row.title}»? Sparisce dal sito e dal palinsesto.</>
+              <>Eliminare «{row.title}»? Sparisce dal sito e dall&apos;elenco dei tornei.</>
             )
           }
         />

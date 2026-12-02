@@ -29,11 +29,12 @@ import { cn } from "@/lib/utils";
 // Chi non è admin vede solo un messaggio: i dati li protegge comunque il
 // database, che rifiuta ogni richiesta di chi non è nella tabella admins.
 
-type NavItem = { href: string; label: string; icon: LucideIcon };
+// also: altre pagine che appartengono alla stessa sezione (voce evidenziata).
+type NavItem = { href: string; label: string; icon: LucideIcon; also?: string[] };
 
 export const ADMIN_NAV: NavItem[] = [
-  { href: "/admin", label: "Portale tornei", icon: LayoutDashboard },
-  { href: "/admin/palinsesto", label: "Palinsesto", icon: CalendarDays },
+  { href: "/admin", label: "Panoramica", icon: LayoutDashboard, also: ["/admin/iscritti"] },
+  { href: "/admin/tornei", label: "Tornei", icon: CalendarDays },
   { href: "/admin/serie", label: "Series", icon: Layers },
   { href: "/admin/classifiche", label: "Classifiche", icon: ListOrdered },
   { href: "/admin/news", label: "News", icon: Newspaper },
@@ -50,8 +51,9 @@ export function useAdminUser(): AdminUser {
   return user;
 }
 
-function isActive(pathname: string, href: string) {
-  return href === "/admin" ? pathname === "/admin" : pathname === href || pathname.startsWith(`${href}/`);
+function isActive(pathname: string, item: NavItem) {
+  const matches = (href: string) => (href === "/admin" ? pathname === "/admin" : pathname === href || pathname.startsWith(`${href}/`));
+  return matches(item.href) || (item.also ?? []).some(matches);
 }
 
 function Brand() {
@@ -69,8 +71,9 @@ function Brand() {
 function NavLinks({ pathname, onNavigate }: { pathname: string; onNavigate?: () => void }) {
   return (
     <ul className="flex flex-col gap-1">
-      {ADMIN_NAV.map(({ href, label, icon: Icon }) => {
-        const active = isActive(pathname, href);
+      {ADMIN_NAV.map((item) => {
+        const { href, label, icon: Icon } = item;
+        const active = isActive(pathname, item);
         return (
           <li key={href}>
             <Link
@@ -122,7 +125,7 @@ function AccountBox({ email }: { email: string | null }) {
 function Frame({ user, children }: { user: AdminUser; children: React.ReactNode }) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
-  const current = ADMIN_NAV.find((n) => isActive(pathname, n.href));
+  const current = ADMIN_NAV.find((n) => isActive(pathname, n));
 
   // Menu aperto su telefono: la pagina sotto non scorre, Esc lo chiude.
   useEffect(() => {

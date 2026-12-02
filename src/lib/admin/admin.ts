@@ -45,20 +45,6 @@ export type AdminPlayer = {
   possible_duplicate: boolean;
 };
 
-export type AdminOverview = {
-  today: string;
-  registrations_7d: number;
-  registrations_prev_7d: number;
-  cancellations_7d: number;
-  players_total: number;
-  players_new_7d: number;
-  players_new_prev_7d: number;
-  upcoming_events: number;
-  upcoming_registered: number;
-  /** Ultimi 30 giorni, dal più vecchio a oggi. */
-  daily: { day: string; registrations: number; players: number }[];
-};
-
 /** Iscrizioni valide per "giorni prima del torneo" (d = 0: il giorno stesso). */
 export type DaysBeforePoint = { d: number; n: number };
 
@@ -89,7 +75,6 @@ export async function isAdmin(): Promise<boolean> {
 }
 
 export const adminEvents = () => call<AdminEvent[]>("admin_events");
-export const adminOverview = () => call<AdminOverview>("admin_overview");
 export const adminEventTimeline = (eventKey: string) => call<EventTimeline>("admin_event_timeline", { p_event_key: eventKey });
 export const adminEventRegistrations = (eventKey: string) =>
   call<AdminRegistration[]>("admin_event_registrations", { p_event_key: eventKey });
