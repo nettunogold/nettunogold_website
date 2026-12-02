@@ -9,6 +9,7 @@ import { Aurora } from "@/components/ui/Aurora";
 import { Reveal } from "@/components/ui/Reveal";
 import { Badge } from "@/components/ui/Badge";
 import { formatDateIt } from "@/lib/utils";
+import { SHARE_IMAGE } from "@/lib/site-config";
 
 // I contenuti nuovi o rinominati dopo la build si generano alla prima visita
 // e poi restano in cache come gli altri (i contenuti si aggiornano dal
@@ -33,7 +34,7 @@ export async function generateMetadata({
     openGraph: {
       title: post.title,
       description: post.excerpt,
-      images: post.images.map((url) => ({ url })),
+      images: post.images.length ? post.images.map((url) => ({ url })) : [SHARE_IMAGE],
     },
   };
 }

@@ -12,6 +12,7 @@ import {
   updateProfile,
   type Profile,
 } from "@/lib/account/profile";
+import { countUpcomingRegistrations } from "@/lib/account/registrations";
 import { formatDatePlainIt } from "@/lib/utils";
 import { Field, Notice, Panel, Spinner } from "./ui";
 import { MyRegistrations } from "./MyRegistrations";
@@ -149,11 +150,20 @@ function EmailEditor({ onDone }: { onDone: (saved: boolean) => void }) {
   );
 }
 
-function DeleteAccount() {
+function DeleteAccount({ userId }: { userId: string }) {
   const [open, setOpen] = useState(false);
   const [confirm, setConfirm] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Iscrizioni a tornei futuri che l'eliminazione annullerebbe (null finché non si sa).
+  const [upcoming, setUpcoming] = useState<number | null>(null);
+
+  function openBox() {
+    setOpen(true);
+    setUpcoming(null);
+    // Se il conteggio non riesce, il riquadro funziona lo stesso, senza avviso.
+    countUpcomingRegistrations(userId).then(setUpcoming, () => setUpcoming(0));
+  }
 
   async function remove() {
     setBusy(true);
@@ -171,7 +181,7 @@ function DeleteAccount() {
     return (
       <button
         type="button"
-        onClick={() => setOpen(true)}
+        onClick={openBox}
         className="inline-flex items-center gap-2 self-start text-sm text-muted transition-colors hover:text-red-300"
       >
         <Trash2 size={15} aria-hidden />
@@ -182,6 +192,13 @@ function DeleteAccount() {
 
   return (
     <div className="flex flex-col gap-4 rounded-2xl border border-red-400/20 bg-red-500/[0.05] p-5">
+      {upcoming != null && upcoming > 0 && (
+        <p role="status" className="text-sm font-semibold leading-relaxed text-red-100">
+          {upcoming === 1
+            ? "Hai 1 iscrizione in programma: verrà annullata."
+            : `Hai ${upcoming} iscrizioni in programma: verranno annullate.`}
+        </p>
+      )}
       <p className="text-sm leading-relaxed text-foreground/90">
         Il tuo account e i tuoi dati verranno cancellati definitivamente. L&apos;operazione non si può annullare.
         Per confermare scrivi <strong>ELIMINA</strong>.
@@ -276,7 +293,7 @@ export function AccountDashboard({ profile, onChanged }: { profile: Profile; onC
           <LogOut size={16} aria-hidden />
           Esci
         </Button>
-        <DeleteAccount />
+        <DeleteAccount userId={profile.id} />
       </div>
     </div>
   );

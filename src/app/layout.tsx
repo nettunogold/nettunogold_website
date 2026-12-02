@@ -3,7 +3,7 @@ import { Sora, Plus_Jakarta_Sans, Cinzel } from "next/font/google";
 import "./globals.css";
 import { MotionProvider } from "@/components/layout/MotionProvider";
 import { AGE_GATE_SCRIPT } from "@/lib/age-gate";
-import { SITE_URL, businessInfo } from "@/lib/site-config";
+import { SHARE_IMAGE, SITE_URL, businessInfo } from "@/lib/site-config";
 
 // Titoli: Sora (geometrico, moderno). Testo: Plus Jakarta Sans.
 const sora = Sora({
@@ -51,13 +51,14 @@ export const metadata: Metadata = {
     title: "Nettuno Gold — Poker Room a Bologna",
     description:
       "Tornei di Texas Hold'em quasi ogni giorno a Villanova di Castenaso (Bologna). 18 tavoli, staff professionale, area di 500 m².",
-    images: [{ url: "/logo/nettuno-gold-full.png", width: 1200, height: 1708 }],
+    images: [SHARE_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
     title: "Nettuno Gold — Poker Room a Bologna",
     description:
       "Tornei di Texas Hold'em quasi ogni giorno a Villanova di Castenaso (Bologna).",
+    images: [SHARE_IMAGE.url],
   },
   icons: {
     icon: "/favicon-emblem.png",

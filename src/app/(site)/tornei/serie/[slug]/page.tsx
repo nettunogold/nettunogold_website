@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { Reveal } from "@/components/ui/Reveal";
 import { DetailShell, DetailTitle, GuaranteedPanel, DescriptionCard } from "@/components/events/Detail";
 import { formatDateRangeIt, formatDateRangeShortIt } from "@/lib/utils";
+import { SHARE_IMAGE } from "@/lib/site-config";
 import { FlightCard } from "@/components/events/card-parts";
 
 // Le pagine sono generate in anticipo; questa impostazione le rigenera al
@@ -40,7 +41,7 @@ export async function generateMetadata({
     openGraph: {
       title: series.title,
       description,
-      images: series.images.map((url) => ({ url })),
+      images: series.images.length ? series.images.map((url) => ({ url })) : [SHARE_IMAGE],
     },
   };
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, type CSSProperties } from "react";
 import Image from "next/image";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useReducedMotionSafe } from "@/lib/use-reduced-motion";
@@ -10,7 +10,6 @@ import { Button } from "@/components/ui/Button";
 import { Aurora } from "@/components/ui/Aurora";
 import { Eyebrow } from "@/components/ui/SectionHeading";
 import { GoldParticles } from "@/components/sections/GoldParticles";
-const ease = [0.2, 0.8, 0.2, 1] as const;
 
 // Hero: luci dorate in movimento, emblema fermo dentro un anello d'oro in
 // lenta rotazione, nome in grande (font del marchio) con riflesso animato.
@@ -24,11 +23,9 @@ export function Hero() {
   const contentY = useTransform(scrollYProgress, [0, 1], [0, -80 * d]);
   const emblemScale = useTransform(scrollYProgress, [0, 1], [1, 1 - 0.15 * d]);
 
-  const fadeUp = (delay: number) => ({
-    initial: { opacity: 0, y: 24 },
-    animate: { opacity: 1, y: 0 },
-    transition: { duration: 0.8, ease, delay },
-  });
+  // Comparsa del primo schermo in CSS (classe ng-fade-up in globals.css): si
+  // vede subito anche se il JavaScript arriva tardi. Qui solo il ritardo.
+  const delay = (seconds: number) => ({ "--delay": `${seconds}s` }) as CSSProperties;
 
   return (
     <section
@@ -39,7 +36,7 @@ export function Hero() {
 
       <motion.div style={{ opacity: contentOpacity, y: contentY }} className="relative z-10 w-full">
         <Container className="flex flex-col items-center gap-7 py-10 text-center sm:gap-8 sm:py-16 md:py-24">
-          <motion.div {...fadeUp(0)} style={{ scale: emblemScale }} className="relative flex items-center justify-center">
+          <motion.div style={{ scale: emblemScale }} className="ng-fade-up relative flex items-center justify-center">
             <GoldParticles reduceMotion={reduceMotion} />
 
             {/* Anello d'oro in rotazione dietro l'emblema. Centrato sul cerchio del
@@ -69,27 +66,26 @@ export function Hero() {
             />
           </motion.div>
 
-          <motion.h1
-            {...fadeUp(0.2)}
-            className="font-brand text-[3.2rem] font-bold leading-[1] tracking-[0.02em] text-gold-shine sm:text-7xl md:text-8xl"
-          >
-            NETTUNO
-            <br className="sm:hidden" /> GOLD
-          </motion.h1>
+          {/* La comparsa sta sul contenitore: il titolo ha già la sua animazione (riflesso dorato). */}
+          <div style={delay(0.2)} className="ng-fade-up">
+            <h1 className="font-brand text-[3.2rem] font-bold leading-[1] tracking-[0.02em] text-gold-shine sm:text-7xl md:text-8xl">
+              NETTUNO
+              <br className="sm:hidden" /> GOLD
+            </h1>
+          </div>
 
-          <motion.div {...fadeUp(0.3)} className="hidden sm:block">
+          <div style={delay(0.3)} className="ng-fade-up hidden sm:block">
             <Eyebrow>Il punto di riferimento del Texas Hold&apos;em in Emilia Romagna</Eyebrow>
-          </motion.div>
+          </div>
 
-          <motion.div {...fadeUp(0.4)} className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+          <div style={delay(0.4)} className="ng-fade-up flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
             <Button href="/tornei" size="lg">
               Calendario tornei <ArrowRight size={18} />
             </Button>
             <Button href="/contatti" variant="secondary" size="lg">
               <MapPin size={18} /> Come raggiungerci
             </Button>
-          </motion.div>
-
+          </div>
         </Container>
       </motion.div>
 

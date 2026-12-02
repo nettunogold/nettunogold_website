@@ -5,6 +5,14 @@
 export const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.nettunogold.it";
 
+/** Immagine dell'anteprima quando si condivide un link (WhatsApp, Facebook…). */
+export const SHARE_IMAGE = {
+  url: "/og-image.jpg",
+  width: 1200,
+  height: 630,
+  alt: "Nettuno Gold, Poker Room a Villanova di Castenaso (Bologna)",
+};
+
 export const businessInfo = {
   name: "Nettuno Gold",
   // Dati societari: compaiono solo nella riga legale del footer e nella

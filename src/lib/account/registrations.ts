@@ -56,7 +56,11 @@ export async function cancelRegistration(eventKey: string) {
   if (error) throw error;
 }
 
-/** Iscrizioni attive dell'utente (le annullate non si mostrano). */
+/**
+ * Iscrizioni attive dell'utente. Non si mostrano le annullate e nemmeno quelle
+ * ai tornei eliminati dal club: un torneo eliminato sparisce dal sito senza
+ * lasciare traccia (se il club lo rimette, l'iscrizione ricompare).
+ */
 export async function fetchMyRegistrations(userId: string): Promise<MyRegistration[]> {
   const { data, error } = await getSupabase()
     .from("registrations")
@@ -65,7 +69,16 @@ export async function fetchMyRegistrations(userId: string): Promise<MyRegistrati
     .neq("status", "cancelled")
     .returns<MyRegistration[]>();
   if (error) throw error;
-  return (data ?? []).sort((a, b) => a.event.starts_at.localeCompare(b.event.starts_at));
+  return (data ?? [])
+    .filter((r) => !r.event.removed)
+    .sort((a, b) => a.event.starts_at.localeCompare(b.event.starts_at));
+}
+
+/** Quante iscrizioni a tornei non ancora iniziati ha l'utente. */
+export async function countUpcomingRegistrations(userId: string): Promise<number> {
+  const now = Date.now();
+  const list = await fetchMyRegistrations(userId);
+  return list.filter((r) => r.status === "registered" && new Date(r.event.starts_at).getTime() > now).length;
 }
 
 /** Messaggi in italiano per gli errori delle funzioni di iscrizione. */
