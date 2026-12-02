@@ -36,8 +36,8 @@ entra con l'account del sito.
 
 | Sezione | Cosa si fa |
 |---|---|
-| **Portale tornei** (pagina iniziale) | Riepilogo delle iscrizioni, grafici, lista iscritti con Excel |
-| **Palinsesto** | Tornei del singolo giorno: nuovo, modifica, duplica (una settimana dopo), bozza o pubblicato, iscrizioni online, elimina |
+| **Panoramica** (pagina iniziale) | Tornei prossimi e passati; per ognuno iscritti, andamento, lista iscritti (pagina a parte) ed Excel |
+| **Tornei** | Tornei del singolo giorno, con ricerca per nome: nuovo, modifica, duplica (una settimana dopo), bozza o pubblicato, iscrizioni online, elimina |
 | **Series** | Festival su più giorni, con i tornei collegati |
 | **Classifiche** | Righe incollabili da Excel |
 | **News** | Titolo, anteprima, testo e immagini |
@@ -79,7 +79,7 @@ supabase/migrations/      Struttura del database, una migrazione per passo
 
 src/
   app/                    Route Next.js (App Router)
-    admin/                Pannello admin unico (Portale, Palinsesto, Series, ...)
+    admin/                Pannello admin unico (Panoramica, Tornei, Series, ...)
     api/admin/aggiorna-sito  Rigenera le pagine dopo un salvataggio (solo admin)
     (site)/               Pagine pubbliche (la cartella non compare negli URL)
     page.tsx              Home
