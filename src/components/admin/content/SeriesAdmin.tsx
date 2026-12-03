@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ChevronRight, Trash2 } from "lucide-react";
@@ -36,6 +36,7 @@ import {
 } from "./fields";
 import {
   ActionBar,
+  DeletedNotice,
   DeleteConfirm,
   EditorHeader,
   EmptyList,
@@ -45,6 +46,7 @@ import {
   SaveNotice,
   saveAndRefresh,
   SecondaryButton,
+  setDeletedFlash,
   setFlash,
   useList,
   useSaveState,
@@ -114,6 +116,7 @@ function SeriesList({ series, events }: { series: SeriesRow[]; events: EventRow[
         newLabel="Nuova series"
       />
       <div className="flex flex-col gap-4">
+        <DeletedNotice list={BASE} />
         <FilterChips
           value={filter}
           onChange={setFilter}
@@ -214,6 +217,9 @@ function SeriesEditor({ row, flights, onSaved }: { row: SeriesRow | null; flight
   const [saved, setSaved] = useState(initial);
   const [errors, setErrors] = useState<Errors>({});
   const [state, setState] = useSaveState(row?.key ?? null);
+  // Versione aperta: se un altro admin la modifica nel frattempo, il database
+  // rifiuta il salvataggio invece di sovrascrivere.
+  const version = useRef(row?.updated_at ?? null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [busy, setBusy] = useState(false);
   const dirty = JSON.stringify(form) !== JSON.stringify(saved);
@@ -226,7 +232,10 @@ function SeriesEditor({ row, flights, onSaved }: { row: SeriesRow | null; flight
     if (!payload) return setState({ kind: "error", message: "Ci sono campi da correggere (segnati in rosso)." });
     setState({ kind: "saving" });
     try {
-      const { result, refreshed } = await saveAndRefresh(() => saveSeries({ ...payload, key: row?.key ?? null }));
+      const { result, refreshed } = await saveAndRefresh(() =>
+        saveSeries({ ...payload, key: row?.key ?? null, updated_at: version.current })
+      );
+      version.current = result.updated_at;
       const next: SaveState = { kind: "saved", href: form.published ? `/tornei/serie/${result.slug}` : null, refreshed };
       if (row) {
         setSaved(form);
@@ -247,7 +256,7 @@ function SeriesEditor({ row, flights, onSaved }: { row: SeriesRow | null; flight
     setBusy(true);
     try {
       await deleteSeries(row.key);
-      await refreshSite();
+      setDeletedFlash(BASE, row.title, await refreshSite());
       await onSaved();
       router.push(BASE);
     } catch (err) {

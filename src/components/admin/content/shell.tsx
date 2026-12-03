@@ -195,6 +195,45 @@ export function SaveNotice({ state, onRetried }: { state: SaveState; onRetried: 
   );
 }
 
+// Dopo un'eliminazione il pannello torna all'elenco: l'esito (e l'eventuale
+// «Riprova» se il sito non si è aggiornato) passa da qui per restare visibile.
+let pendingDeleted: { list: string; title: string; refreshed: boolean } | null = null;
+
+export function setDeletedFlash(list: string, title: string, refreshed: boolean) {
+  pendingDeleted = { list, title, refreshed };
+}
+
+/** Avviso in cima all'elenco dopo un'eliminazione. */
+export function DeletedNotice({ list }: { list: string }) {
+  const [state, setState] = useState(() => (pendingDeleted?.list === list ? pendingDeleted : null));
+  const [retrying, setRetrying] = useState(false);
+  useEffect(() => {
+    if (pendingDeleted?.list === list) pendingDeleted = null;
+  }, [list]);
+  if (!state) return null;
+  if (!state.refreshed) {
+    return (
+      <Notice tone="error">
+        Eliminazione fatta, ma il sito non si è aggiornato: la pagina di «{state.title}» potrebbe restare visibile.{" "}
+        <button
+          type="button"
+          className="font-semibold underline underline-offset-2"
+          disabled={retrying}
+          onClick={async () => {
+            setRetrying(true);
+            const ok = await refreshSite();
+            setRetrying(false);
+            if (ok) setState({ ...state, refreshed: true });
+          }}
+        >
+          {retrying ? "Riprovo…" : "Riprova"}
+        </button>
+      </Notice>
+    );
+  }
+  return <Notice tone="success">Eliminazione fatta: «{state.title}» sparisce dal sito in pochi secondi.</Notice>;
+}
+
 /** Conferma in linea prima di eliminare. */
 export function DeleteConfirm({
   message,

@@ -71,7 +71,10 @@ export type RankingRow = {
   updated_at: string;
 };
 
-export type SaveResult = { key: string; slug: string; previous_slug: string | null };
+// updated_at: data dell'ultima modifica, da rimandare al salvataggio successivo
+// (se nel frattempo un altro admin ha modificato il contenuto, il database
+// rifiuta il salvataggio con "stale_content").
+export type SaveResult = { key: string; slug: string; previous_slug: string | null; updated_at: string };
 
 async function rows<T>(promise: PromiseLike<{ data: T[] | null; error: unknown }>): Promise<T[]> {
   const { data, error } = await promise;
@@ -110,7 +113,7 @@ export const listRankings = () =>
 export const saveEvent = (data: Record<string, unknown>) => rpc<SaveResult>("admin_save_event", { p: data });
 export const deleteEvent = (key: string) =>
   rpc<{ result: "deleted" | "hidden"; slug: string }>("admin_delete_event", { p_key: key });
-export const restoreEvent = (key: string) => rpc<{ slug: string }>("admin_restore_event", { p_key: key });
+export const restoreEvent = (key: string) => rpc<{ slug: string; updated_at: string }>("admin_restore_event", { p_key: key });
 
 export const saveSeries = (data: Record<string, unknown>) => rpc<SaveResult>("admin_save_series", { p: data });
 export const deleteSeries = (key: string) => rpc<{ slug: string }>("admin_delete_series", { p_key: key });
@@ -204,6 +207,13 @@ export function contentErrorMessage(err: unknown): string {
   const message = (err as { message?: string } | null)?.message ?? "";
   const field = /^invalid:([a-z_]+)/.exec(message)?.[1];
   if (field) return `Controlla il campo «${FIELD_LABELS[field] ?? field}».`;
+  if (message === "stale_content") {
+    return (
+      "Un altro admin (o tu da un'altra finestra) ha modificato questo contenuto dopo che l'hai aperto. " +
+      "Ricarica la pagina per vedere la versione aggiornata: le modifiche non salvate qui andranno perse, se ti servono copiale prima."
+    );
+  }
+  if (message === "cannot_unpublish") return "Un torneo già pubblicato non può tornare in bozza: per toglierlo dal sito usa «Elimina».";
   if (message === "image_type") return "Si possono caricare solo immagini JPG, PNG o WebP.";
   if (message === "image_too_big") return "L'immagine è troppo pesante anche dopo la riduzione (massimo 5 MB).";
   if (/_not_found$/.test(message)) return "Questo contenuto non esiste più: forse l'ha eliminato un altro admin. Ricarica la pagina.";

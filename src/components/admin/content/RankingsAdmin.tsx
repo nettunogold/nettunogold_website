@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ChevronRight, ClipboardPaste, Plus, Trash2, X } from "lucide-react";
@@ -32,6 +32,7 @@ import {
 } from "./fields";
 import {
   ActionBar,
+  DeletedNotice,
   DeleteConfirm,
   EditorHeader,
   EmptyList,
@@ -40,6 +41,7 @@ import {
   SaveNotice,
   saveAndRefresh,
   SecondaryButton,
+  setDeletedFlash,
   setFlash,
   useList,
   useSaveState,
@@ -81,6 +83,9 @@ export function RankingsAdmin() {
         newHref={`${BASE}?nuovo=1`}
         newLabel="Nuova classifica"
       />
+      <div className="mb-4 empty:hidden">
+        <DeletedNotice list={BASE} />
+      </div>
       {rankings.items.length === 0 ? (
         <EmptyList>Nessuna classifica. Creala con «Nuova classifica».</EmptyList>
       ) : (
@@ -203,6 +208,9 @@ function RankingEditor({ row, onSaved }: { row: RankingRow | null; onSaved: () =
   const [saved, setSaved] = useState(initial);
   const [errors, setErrors] = useState<ReturnType<typeof validate> | null>(null);
   const [state, setState] = useSaveState(row?.key ?? null);
+  // Versione aperta: se un altro admin la modifica nel frattempo, il database
+  // rifiuta il salvataggio invece di sovrascrivere.
+  const version = useRef(row?.updated_at ?? null);
   const [paste, setPaste] = useState<string | null>(null);
   const [pasteError, setPasteError] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -233,7 +241,10 @@ function RankingEditor({ row, onSaved }: { row: RankingRow | null; onSaved: () =
     }
     setState({ kind: "saving" });
     try {
-      const { result, refreshed } = await saveAndRefresh(() => saveRanking({ ...v.payload, key: row?.key ?? null }));
+      const { result, refreshed } = await saveAndRefresh(() =>
+        saveRanking({ ...v.payload, key: row?.key ?? null, updated_at: version.current })
+      );
+      version.current = result.updated_at;
       const next: SaveState = { kind: "saved", href: form.published ? "/classifiche" : null, refreshed };
       if (row) {
         setSaved(form);
@@ -254,7 +265,7 @@ function RankingEditor({ row, onSaved }: { row: RankingRow | null; onSaved: () =
     setBusy(true);
     try {
       await deleteRanking(row.key);
-      await refreshSite();
+      setDeletedFlash(BASE, row.title, await refreshSite());
       await onSaved();
       router.push(BASE);
     } catch (err) {

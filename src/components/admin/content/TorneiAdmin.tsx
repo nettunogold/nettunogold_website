@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ChevronRight, Copy, RotateCcw, Trash2, Users } from "lucide-react";
@@ -38,6 +38,7 @@ import {
 } from "./fields";
 import {
   ActionBar,
+  DeletedNotice,
   DeleteConfirm,
   EditorHeader,
   EmptyList,
@@ -47,6 +48,7 @@ import {
   SaveNotice,
   saveAndRefresh,
   SecondaryButton,
+  setDeletedFlash,
   setFlash,
   useList,
   useSaveState,
@@ -57,6 +59,8 @@ import {
 // modulo di modifica nella stessa pagina (?torneo=<chiave>, ?nuovo=1,
 // ?duplica=<chiave>). I tornei eliminati non compaiono qui: si ritrovano nella
 // Panoramica (con le loro iscrizioni) e da lì si possono rimettere sul sito.
+// Le bozze sono solo i tornei mai pubblicati: un torneo pubblicato non torna
+// in bozza (lo impedisce anche il database), si toglie dal sito eliminandolo.
 
 const BASE = "/admin/tornei";
 
@@ -157,6 +161,7 @@ function EventList({ events }: { events: EventRow[] }) {
     <>
       <ListHeader title="Tornei" newHref={`${BASE}?nuovo=1`} newLabel="Nuovo torneo" />
       <div className="flex flex-col gap-4">
+        <DeletedNotice list={BASE} />
         <div className="sm:max-w-sm">
           <SearchInput value={query} onChange={setQuery} placeholder="Cerca un torneo per nome" />
         </div>
@@ -387,11 +392,16 @@ function EventEditor({
   const [state, setState] = useSaveState(row?.key ?? null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [busy, setBusy] = useState(false);
+  // Versione del torneo aperto (ultima modifica): se un altro admin lo cambia
+  // nel frattempo, il database rifiuta il salvataggio invece di sovrascrivere.
+  const version = useRef(row?.updated_at ?? null);
   const dirty = JSON.stringify(form) !== JSON.stringify(saved);
   useUnsavedWarning(dirty);
 
   const set = <K extends keyof EventForm>(k: K, v: EventForm[K]) => setForm((f) => ({ ...f, [k]: v }));
   const registered = row?.registrations[0]?.count ?? 0;
+  // Un torneo pubblicato non torna in bozza: si può solo eliminare.
+  const everPublished = row?.published ?? false;
 
   async function save() {
     const { errors: errs, payload } = validate(form);
@@ -402,7 +412,10 @@ function EventEditor({
     }
     setState({ kind: "saving" });
     try {
-      const { result, refreshed } = await saveAndRefresh(() => saveEvent({ ...payload, key: row?.key ?? null }));
+      const { result, refreshed } = await saveAndRefresh(() =>
+        saveEvent({ ...payload, key: row?.key ?? null, updated_at: version.current })
+      );
+      version.current = result.updated_at;
       const next: SaveState = { kind: "saved", href: form.published ? `/eventi/${result.slug}` : null, refreshed };
       if (row) {
         setSaved(form);
@@ -423,7 +436,7 @@ function EventEditor({
     setBusy(true);
     try {
       await deleteEvent(row.key);
-      await refreshSite();
+      setDeletedFlash(BASE, row.title, await refreshSite());
       await onSaved();
       router.push(BASE);
     } catch (err) {
@@ -437,7 +450,8 @@ function EventEditor({
     if (!row) return;
     setBusy(true);
     try {
-      const { refreshed } = await saveAndRefresh(() => restoreEvent(row.key));
+      const { result, refreshed } = await saveAndRefresh(() => restoreEvent(row.key));
+      version.current = result.updated_at;
       setState({ kind: "saved", href: row.published ? `/eventi/${row.slug}` : null, refreshed });
       void onSaved();
     } catch (err) {
@@ -536,12 +550,28 @@ function EventEditor({
       </Section>
 
       <Section title="Pubblicazione">
-        <Toggle
-          label="Pubblicato sul sito"
-          description="Spento = bozza: lo vedete solo voi nel pannello, sul sito non compare."
-          checked={form.published}
-          onChange={(v) => set("published", v)}
-        />
+        {everPublished ? (
+          <p className="text-sm leading-relaxed text-muted">
+            {row?.removed ? (
+              <>
+                <span className="font-semibold text-foreground">Eliminato:</span> non compare sul sito. Per rimetterlo usa
+                «Rimetti sul sito» in alto.
+              </>
+            ) : (
+              <>
+                <span className="font-semibold text-foreground">Pubblicato sul sito.</span> Un torneo pubblicato non torna in
+                bozza: per toglierlo dal sito usa «Elimina».
+              </>
+            )}
+          </p>
+        ) : (
+          <Toggle
+            label="Pubblicato sul sito"
+            description="Spento = bozza: lo vedete solo voi nel pannello, sul sito non compare. Una volta pubblicato non potrà tornare in bozza: si potrà solo eliminare."
+            checked={form.published}
+            onChange={(v) => set("published", v)}
+          />
+        )}
         <div className="h-px bg-white/[0.06]" />
         <Toggle
           label="Iscrizioni online"
@@ -577,7 +607,7 @@ function EventEditor({
       <ActionBar>
         <Button type="button" size="sm" onClick={save} disabled={state.kind === "saving" || busy}>
           {state.kind === "saving" && <Spinner />}
-          {row ? "Salva modifiche" : form.published ? "Salva e pubblica" : "Salva bozza"}
+          {everPublished ? "Salva modifiche" : form.published ? "Salva e pubblica" : "Salva bozza"}
         </Button>
         {row && !row.removed && (
           <>

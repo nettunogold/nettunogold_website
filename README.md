@@ -37,7 +37,7 @@ entra con l'account del sito.
 | Sezione | Cosa si fa |
 |---|---|
 | **Panoramica** (pagina iniziale) | Tornei prossimi e passati; per ognuno iscritti, andamento, lista iscritti (pagina a parte) ed Excel |
-| **Tornei** | Tornei del singolo giorno, con ricerca per nome: nuovo, modifica, duplica (una settimana dopo), bozza o pubblicato, iscrizioni online, elimina |
+| **Tornei** | Tornei del singolo giorno, con ricerca per nome: nuovo, modifica, duplica (una settimana dopo), bozza (solo prima della pubblicazione) o pubblicato, iscrizioni online, elimina |
 | **Series** | Festival su più giorni, con i tornei collegati |
 | **Classifiche** | Righe incollabili da Excel |
 | **News** | Titolo, anteprima, testo e immagini |
