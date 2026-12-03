@@ -38,6 +38,7 @@ export async function generateMetadata({
   return {
     title: series.title,
     description,
+    alternates: { canonical: `/tornei/serie/${series.slug}` },
     openGraph: {
       title: series.title,
       description,

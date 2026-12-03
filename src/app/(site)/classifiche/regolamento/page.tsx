@@ -6,6 +6,7 @@ import { Reveal } from "@/components/ui/Reveal";
 export const metadata: Metadata = {
   title: "Regolamento Classifiche",
   description: "Regolamento delle classifiche e delle serie di tornei di Nettuno Gold, Bologna.",
+  alternates: { canonical: "/classifiche/regolamento" },
 };
 
 const rules = [

@@ -12,6 +12,7 @@ import { formatDateIt } from "@/lib/utils";
 export const metadata: Metadata = {
   title: "News e Risultati",
   description: "Risultati dei tornei, chip count, vincitori e comunicati di Nettuno Gold, Bologna.",
+  alternates: { canonical: "/news" },
 };
 
 export default async function NewsPage() {

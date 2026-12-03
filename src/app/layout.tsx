@@ -46,7 +46,8 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "it_IT",
-    url: SITE_URL,
+    // Niente "url" qui: verrebbe ereditato da tutte le pagine, e Facebook
+    // mostrerebbe la home anche condividendo per esempio /tornei.
     siteName: "Nettuno Gold",
     title: "Nettuno Gold — Poker Room a Bologna",
     description:
@@ -60,8 +61,11 @@ export const metadata: Metadata = {
       "Tornei di Texas Hold'em quasi ogni giorno a Villanova di Castenaso (Bologna).",
     images: [SHARE_IMAGE.url],
   },
+  // L'icona principale è src/app/favicon.ico (stemma, quadrata, 16–256 px:
+  // Google la mostra nei risultati solo se è quadrata). Questa è l'icona per la
+  // schermata Home dell'iPhone.
   icons: {
-    icon: "/favicon-emblem.png",
+    apple: "/apple-touch-icon.png",
   },
 };
 

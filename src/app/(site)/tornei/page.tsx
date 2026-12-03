@@ -17,6 +17,7 @@ export const metadata: Metadata = {
   title: "Calendario Tornei",
   description:
     "Calendario dei prossimi tornei di poker sportivo a Nettuno Gold Bologna: date, buy-in, stack iniziale, formato e montepremi garantito.",
+  alternates: { canonical: "/tornei" },
 };
 
 export default async function TorneiPage() {

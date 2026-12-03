@@ -15,6 +15,7 @@ export const metadata: Metadata = {
   title: "Il Club",
   description:
     "La storia di Nettuno Gold, poker room di Bologna dal 2007: mission, valori, la sala con 18 tavoli da Texas Hold'em, staff professionale, bar con servizio al tavolo e tutti i servizi, e lo staff che rende possibile ogni torneo.",
+  alternates: { canonical: "/il-club" },
 };
 
 // Sezione «La nostra storia», oggi nascosta (vedi il commento più in basso).

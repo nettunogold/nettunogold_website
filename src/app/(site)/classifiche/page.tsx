@@ -20,6 +20,7 @@ export const metadata: Metadata = {
   title: "Classifiche",
   description:
     "Classifica della Nettuno Gold Series e classifica generale annuale dei tornei di Nettuno Gold, Bologna.",
+  alternates: { canonical: "/classifiche" },
 };
 
 export default async function ClassifichePage() {

@@ -11,6 +11,7 @@ export const metadata: Metadata = {
   title: "Contatti & Dove siamo",
   description:
     "Come raggiungere Nettuno Gold a Villanova di Castenaso (Bologna): indirizzo, telefono, WhatsApp, email e social.",
+  alternates: { canonical: "/contatti" },
 };
 
 const address = `${businessInfo.address.street}, ${businessInfo.address.postalCode} ${businessInfo.address.city} (${businessInfo.address.region})`;
