@@ -37,10 +37,8 @@ export const businessInfo = {
     instagram: "https://www.instagram.com/nettuno_gold/",
     facebook: "https://www.facebook.com/groups/59628730776/",
   },
-  // PLACEHOLDER: orari di apertura da confermare col cliente
-  openingHours: [
-    { days: "Lunedì – Domenica", hours: "18:00 – 02:00" },
-  ],
+  // Niente orari di apertura: variano in base agli eventi, il club ha scelto
+  // di non pubblicarli (3/12/2026).
   mapLink:
     "https://www.google.com/maps/search/?api=1&query=Via+Toscanini+7%2F2%2C+40055+Villanova+di+Castenaso+BO",
   stats: {
