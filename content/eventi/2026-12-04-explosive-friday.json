@@ -1,0 +1,19 @@
+{
+  "torneo": {
+    "title": "Explosive Friday",
+    "day": "04",
+    "month": "12",
+    "year": "2026",
+    "time": "19:00"
+  },
+  "dettagli": {
+    "buyIn": 70,
+    "startingStack": 100000,
+    "guaranteed": 15000,
+    "firstPrize": 4000,
+    "levelDurationMinutes": "20/25"
+  },
+  "images": [
+    "/eventi/whatsapp-image-2026-12-04-at-01.37.35.jpeg"
+  ]
+}
