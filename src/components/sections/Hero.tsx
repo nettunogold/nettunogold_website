@@ -66,9 +66,13 @@ export function Hero() {
             />
           </motion.div>
 
-          {/* La comparsa sta sul contenitore: il titolo ha già la sua animazione (riflesso dorato). */}
+          {/* La comparsa sta sul contenitore: il titolo ha già la sua animazione (riflesso dorato).
+              py/-my: il colore dorato è uno sfondo ritagliato sulle lettere e copre solo il
+              riquadro del titolo; con il carattere di riserva (mentre Cinzel si carica) le
+              lettere sono più alte della riga e la parte alta restava trasparente. Il
+              riquadro si allarga sopra e sotto senza spostare nulla nella pagina. */}
           <div style={delay(0.2)} className="ng-fade-up">
-            <h1 className="font-brand text-[3.2rem] font-bold leading-[1] tracking-[0.02em] text-gold-shine sm:text-7xl md:text-8xl">
+            <h1 className="-my-[0.2em] py-[0.2em] font-brand text-[3.2rem] font-bold leading-[1] tracking-[0.02em] text-gold-shine sm:text-7xl md:text-8xl">
               NETTUNO
               <br className="sm:hidden" /> GOLD
             </h1>
