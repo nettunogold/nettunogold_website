@@ -1,0 +1,19 @@
+{
+  "torneo": {
+    "title": "Super Monday",
+    "day": "07",
+    "month": "12",
+    "year": "2026",
+    "time": "18:00"
+  },
+  "dettagli": {
+    "buyIn": 50,
+    "startingStack": 60000,
+    "guaranteed": 10000,
+    "firstPrize": 2500,
+    "levelDurationMinutes": 20
+  },
+  "images": [
+    "/eventi/whatsapp-image-2026-12-04-at-01.37.36-1-.jpeg"
+  ]
+}
