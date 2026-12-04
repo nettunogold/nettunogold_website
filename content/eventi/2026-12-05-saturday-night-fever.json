@@ -1,0 +1,20 @@
+{
+  "torneo": {
+    "title": "Saturday Night Fever",
+    "day": "05",
+    "month": "12",
+    "year": "2026",
+    "time": "20:00"
+  },
+  "dettagli": {
+    "buyIn": 40,
+    "startingStack": 50000,
+    "guaranteed": 6000,
+    "firstPrize": 2000,
+    "levelDurationMinutes": 20,
+    "specialPrice": 30
+  },
+  "images": [
+    "/eventi/whatsapp-image-2026-12-04-at-01.37.36.jpeg"
+  ]
+}
