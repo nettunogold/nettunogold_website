@@ -1,0 +1,20 @@
+{
+  "torneo": {
+    "title": "Nettuno Monday Club",
+    "day": "14",
+    "month": "12",
+    "year": "2026",
+    "time": "20:00"
+  },
+  "dettagli": {
+    "buyIn": 40,
+    "startingStack": 50000,
+    "guaranteed": 3000,
+    "firstPrize": 1000,
+    "levelDurationMinutes": 18,
+    "specialPrice": 30
+  },
+  "images": [
+    "/eventi/whatsapp-image-2026-12-10-at-19.17.58-3-.jpeg"
+  ]
+}
