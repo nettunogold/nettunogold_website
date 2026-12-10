@@ -1,0 +1,19 @@
+{
+  "torneo": {
+    "title": "Magic Friday",
+    "day": "11",
+    "month": "12",
+    "year": "2026",
+    "time": "19:00"
+  },
+  "dettagli": {
+    "buyIn": 50,
+    "startingStack": 60000,
+    "guaranteed": 10000,
+    "firstPrize": 2500,
+    "levelDurationMinutes": 20
+  },
+  "images": [
+    "/eventi/whatsapp-image-2026-12-10-at-19.17.58.jpeg"
+  ]
+}
