@@ -166,7 +166,7 @@ export function RegisterBox({ eventKey, slug }: { eventKey: string; slug: string
     text = "Le iscrizioni online per questo torneo sono chiuse. Per informazioni contatta il club.";
   } else {
     title = "Iscriviti online";
-    text = "Prenota il tuo posto in pochi secondi. Il buy-in si paga in sala, puoi annullare fino all'inizio.";
+    text = "Prenota il tuo posto in pochi secondi. Il buy-in si paga in sala.";
   }
 
   return (
