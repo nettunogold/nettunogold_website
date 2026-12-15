@@ -1,0 +1,18 @@
+{
+  "torneo": {
+    "title": "K.O. Progressive",
+    "day": "08",
+    "month": "01",
+    "year": "2027",
+    "time": "19:00"
+  },
+  "dettagli": {
+    "buyIn": 120,
+    "startingStack": 100000,
+    "guaranteed": 20000,
+    "levelDurationMinutes": "20/25"
+  },
+  "images": [
+    "/eventi/evento_7.jpeg"
+  ]
+}
