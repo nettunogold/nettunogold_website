@@ -1,0 +1,21 @@
+{
+  "informazioni": {
+    "title": "COLOSSUS",
+    "inizio": {
+      "day": "19",
+      "month": "12",
+      "year": "2026"
+    },
+    "fine": {
+      "day": "27",
+      "month": "12",
+      "year": "2026"
+    }
+  },
+  "dettagli": {
+    "guaranteed": 80000
+  },
+  "images": [
+    "/eventi/evento_2.jpeg"
+  ]
+}
