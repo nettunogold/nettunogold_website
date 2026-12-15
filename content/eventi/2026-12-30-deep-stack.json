@@ -1,0 +1,20 @@
+{
+  "torneo": {
+    "title": "Deep Stack",
+    "day": "30",
+    "month": "12",
+    "year": "2026",
+    "time": "18:30"
+  },
+  "dettagli": {
+    "buyIn": 180,
+    "startingStack": 300000,
+    "guaranteed": 30000,
+    "firstPrize": 10000,
+    "levelDurationMinutes": 25,
+    "specialPrice": 150
+  },
+  "images": [
+    "/eventi/evento_3.jpeg"
+  ]
+}
