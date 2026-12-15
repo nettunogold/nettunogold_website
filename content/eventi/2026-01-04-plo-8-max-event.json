@@ -1,0 +1,19 @@
+{
+  "torneo": {
+    "title": "PLO 8/MAX Event",
+    "day": "04",
+    "month": "01",
+    "year": "2026",
+    "time": "19:00"
+  },
+  "dettagli": {
+    "buyIn": 50,
+    "startingStack": 60000,
+    "guaranteed": 5000,
+    "firstPrize": 1500,
+    "levelDurationMinutes": 20
+  },
+  "images": [
+    "/eventi/evento_5.jpeg"
+  ]
+}
