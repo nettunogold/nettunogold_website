@@ -1,0 +1,21 @@
+{
+  "informazioni": {
+    "title": "MAIN EVENT",
+    "inizio": {
+      "day": "15",
+      "month": "01",
+      "year": "2027"
+    },
+    "fine": {
+      "day": "24",
+      "month": "01",
+      "year": "2027"
+    }
+  },
+  "dettagli": {
+    "guaranteed": 100000
+  },
+  "images": [
+    "/eventi/evento_9.jpeg"
+  ]
+}
