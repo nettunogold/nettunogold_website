@@ -1,0 +1,19 @@
+{
+  "torneo": {
+    "title": "6/Max Event",
+    "day": "10",
+    "month": "01",
+    "year": "2027",
+    "time": "17:00"
+  },
+  "dettagli": {
+    "buyIn": 100,
+    "startingStack": 100000,
+    "guaranteed": 10000,
+    "firstPrize": 2500,
+    "levelDurationMinutes": 25
+  },
+  "images": [
+    "/eventi/evento_8.jpeg"
+  ]
+}
