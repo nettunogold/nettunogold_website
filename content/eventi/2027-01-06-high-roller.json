@@ -1,0 +1,19 @@
+{
+  "torneo": {
+    "title": "High Roller",
+    "day": "06",
+    "month": "01",
+    "year": "2027",
+    "time": "14:00"
+  },
+  "dettagli": {
+    "buyIn": 350,
+    "startingStack": 500000,
+    "guaranteed": 60000,
+    "firstPrize": 20000,
+    "levelDurationMinutes": 30
+  },
+  "images": [
+    "/eventi/evento_6.jpeg"
+  ]
+}
