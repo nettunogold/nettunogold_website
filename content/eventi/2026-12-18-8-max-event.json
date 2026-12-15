@@ -1,0 +1,19 @@
+{
+  "torneo": {
+    "title": "8/Max Event",
+    "day": "18",
+    "month": "12",
+    "year": "2026",
+    "time": "19:00"
+  },
+  "dettagli": {
+    "buyIn": 120,
+    "startingStack": 100000,
+    "guaranteed": 20000,
+    "firstPrize": 5000,
+    "levelDurationMinutes": "20/25"
+  },
+  "images": [
+    "/eventi/evento_1.jpeg"
+  ]
+}
