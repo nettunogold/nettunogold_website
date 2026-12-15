@@ -1,0 +1,21 @@
+{
+  "informazioni": {
+    "title": "Mystery Event",
+    "inizio": {
+      "day": "01",
+      "month": "01",
+      "year": "2027"
+    },
+    "fine": {
+      "day": "03",
+      "month": "01",
+      "year": "2027"
+    }
+  },
+  "dettagli": {
+    "guaranteed": 50000
+  },
+  "images": [
+    "/eventi/evento_4.jpeg"
+  ]
+}
