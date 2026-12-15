@@ -1,0 +1,20 @@
+{
+  "images": [
+    "/eventi/whatsapp-image-2026-12-15-at-12.17.39.jpeg"
+  ],
+  "torneo": {
+    "title": "Mid Week 8/MAX",
+    "day": "16",
+    "month": "12",
+    "year": "2026",
+    "time": "19:00"
+  },
+  "dettagli": {
+    "buyIn": 50,
+    "startingStack": 50000,
+    "guaranteed": 4000,
+    "firstPrize": 1200,
+    "levelDurationMinutes": 20,
+    "specialPrice": 40
+  }
+}
