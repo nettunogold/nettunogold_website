@@ -9,15 +9,6 @@ const MEDALS: Record<number, string> = {
   3: "bg-gradient-to-br from-[#e3a970] to-[#8a5a2b] text-[#1b1006]",
 };
 
-// Numero tornei (facoltativo), come «EVENTI 1 / 9» nell'HTML del gestore.
-function eventsCount(ranking: Ranking): string | null {
-  const { eventsPlayed: played, eventsTotal: total } = ranking;
-  if (played != null && total != null) return `Tornei ${played} / ${total}`;
-  if (played != null) return `Tornei giocati: ${played}`;
-  if (total != null) return `${total} tornei`;
-  return null;
-}
-
 // Riquadro di una classifica: intestazione (titolo, in corso/conclusa, data
 // di aggiornamento) e tabella. "limit": mostra solo i primi N posti e, se ce
 // ne sono altri, in fondo «Mostra di più», che porta alla pagina della
@@ -25,7 +16,6 @@ function eventsCount(ranking: Ranking): string | null {
 export function RankingCard({ ranking, limit }: { ranking: Ranking; limit?: number }) {
   const rows = limit ? ranking.standings.slice(0, limit) : ranking.standings;
   const hasMore = rows.length < ranking.standings.length;
-  const count = eventsCount(ranking);
 
   return (
     <section className="card-static overflow-hidden">
@@ -46,9 +36,6 @@ export function RankingCard({ ranking, limit }: { ranking: Ranking; limit?: numb
           >
             {ranking.seriesActive ? "In corso" : "Conclusa"}
           </span>
-          {count ? (
-            <span className="tabular rounded-full border border-white/10 bg-white/5 px-3 py-1 text-foreground/85">{count}</span>
-          ) : null}
           <span className="text-muted">Aggiornata al {formatDateIt(ranking.updatedAt)}</span>
         </div>
       </div>

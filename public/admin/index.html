@@ -1620,20 +1620,7 @@
             var d = plain(this.props.value);
             if (!d.title || d.title.trim().length < 3) return invalid("Il nome della classifica deve avere almeno 3 caratteri");
             var err = dateError(d, "Data di aggiornamento");
-            if (err) return invalid(err);
-            // Numero tornei (facoltativo): giocati / totali, numeri interi.
-            var bad = function (v) { return v != null && (typeof v !== "number" || v < 0 || Math.floor(v) !== v); };
-            if (bad(d.eventsPlayed) || bad(d.eventsTotal) || d.eventsTotal === 0) return invalid("NUMERO TORNEI: scrivi numeri interi (es. 1 / 9)");
-            if (d.eventsPlayed != null && d.eventsTotal != null && d.eventsPlayed > d.eventsTotal) {
-              return invalid("NUMERO TORNEI: i tornei giocati non possono essere più dei totali");
-            }
-            return true;
-          },
-          // Campo numerico facoltativo: vuoto = null; un numero intero resta
-          // numero, il resto si salva com'è e lo segnala isValid.
-          setCount: function (key, raw) {
-            var s = String(raw).trim();
-            this.set(key, s === "" ? null : /^\d+$/.test(s) ? parseInt(s, 10) : s);
+            return err ? invalid(err) : true;
           },
           render: function () {
             var self = this;
@@ -1670,39 +1657,6 @@
                     },
                     h("span", { className: "ng-toggle__track" }),
                     active ? "IN CORSO" : "CONCLUSA"
-                  )
-                )
-              ),
-              h(
-                "div",
-                { key: "n" },
-                h("div", { className: "ng-subtitle" }, "NUMERO TORNEI (FACOLTATIVO) — sul sito: «Tornei 1 / 9»"),
-                h(
-                  "div",
-                  { className: "ng-row" },
-                  h(
-                    "div",
-                    { className: "ng-field", style: { flex: "1 1 45%" } },
-                    h("span", { className: "ng-field__label" }, "GIOCATI"),
-                    h("input", {
-                      type: "text",
-                      inputMode: "numeric",
-                      placeholder: "es. 1",
-                      value: d.eventsPlayed == null ? "" : String(d.eventsPlayed),
-                      onChange: function (e) { self.setCount("eventsPlayed", e.target.value); },
-                    })
-                  ),
-                  h(
-                    "div",
-                    { className: "ng-field", style: { flex: "1 1 45%" } },
-                    h("span", { className: "ng-field__label" }, "TOTALI"),
-                    h("input", {
-                      type: "text",
-                      inputMode: "numeric",
-                      placeholder: "es. 9",
-                      value: d.eventsTotal == null ? "" : String(d.eventsTotal),
-                      onChange: function (e) { self.setCount("eventsTotal", e.target.value); },
-                    })
                   )
                 )
               ),
