@@ -129,7 +129,7 @@ function CardTitle({ title, tag }: { title: string; tag?: string }) {
           <span className="truncate">{tag}</span>
         </span>
       ) : null}
-      <h3 className="line-clamp-2 font-display text-lg font-semibold leading-snug text-foreground transition-colors duration-300 group-hover:text-gold-light sm:text-xl">
+      <h3 className="line-clamp-2 break-words font-display text-lg font-semibold leading-snug text-foreground transition-colors duration-300 group-hover:text-gold-light sm:text-xl">
         {title}
       </h3>
     </div>
