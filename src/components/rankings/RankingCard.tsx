@@ -53,36 +53,37 @@ export function RankingCard({ ranking, limit }: { ranking: Ranking; limit?: numb
         </div>
       </div>
 
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[420px] text-left text-sm">
-          <thead className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">
-            <tr>
-              <th className="px-5 py-3 sm:px-7">Pos.</th>
-              <th className="px-3 py-3">Giocatore</th>
-              <th className="px-3 py-3 text-right">Punti</th>
-              <th className="px-5 py-3 text-right sm:px-7">Tornei</th>
+      {/* Tutte e quattro le colonne stanno nello schermo anche sul telefono
+          (niente scorrimento di lato): margini, cerchi e testo più piccoli
+          sotto i 640 px, e i nomi lunghi vanno a capo. */}
+      <table className="w-full text-left text-[13px] sm:text-sm">
+        <thead className="text-[10px] font-semibold uppercase tracking-[0.1em] text-muted sm:text-[11px] sm:tracking-[0.16em]">
+          <tr>
+            <th className="py-3 pl-4 pr-1 sm:px-7">Pos.</th>
+            <th className="px-2 py-3 sm:px-3">Giocatore</th>
+            <th className="px-2 py-3 text-right sm:px-3">Punti</th>
+            <th className="py-3 pl-2 pr-4 text-right sm:px-7">Tornei</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((entry) => (
+            <tr key={entry.position} className="border-t border-white/[0.05] transition-colors hover:bg-white/[0.03]">
+              <td className="py-2.5 pl-4 pr-1 sm:px-7 sm:py-3">
+                <span
+                  className={`flex h-7 w-7 items-center justify-center rounded-full text-xs font-extrabold sm:h-9 sm:w-9 sm:text-sm ${
+                    MEDALS[entry.position] ?? "bg-white/[0.06] text-foreground/80"
+                  }`}
+                >
+                  {entry.position}
+                </span>
+              </td>
+              <td className="break-words px-2 py-2.5 font-semibold leading-snug text-foreground sm:px-3 sm:py-3">{entry.playerName}</td>
+              <td className="tabular px-2 py-2.5 text-right font-bold text-gold-light sm:px-3 sm:py-3">{entry.points}</td>
+              <td className="tabular py-2.5 pl-2 pr-4 text-right text-muted sm:px-7 sm:py-3">{entry.events}</td>
             </tr>
-          </thead>
-          <tbody>
-            {rows.map((entry) => (
-              <tr key={entry.position} className="border-t border-white/[0.05] transition-colors hover:bg-white/[0.03]">
-                <td className="px-5 py-3 sm:px-7">
-                  <span
-                    className={`flex h-9 w-9 items-center justify-center rounded-full text-sm font-extrabold ${
-                      MEDALS[entry.position] ?? "bg-white/[0.06] text-foreground/80"
-                    }`}
-                  >
-                    {entry.position}
-                  </span>
-                </td>
-                <td className="px-3 py-3 font-semibold text-foreground">{entry.playerName}</td>
-                <td className="px-3 py-3 text-right font-bold text-gold-light">{entry.points}</td>
-                <td className="px-5 py-3 text-right text-muted sm:px-7">{entry.events}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+          ))}
+        </tbody>
+      </table>
 
       {hasMore ? (
         <Link
