@@ -1,0 +1,965 @@
+{
+  "classifica": {
+    "title": "Nettuno XMas Series",
+    "day": "19",
+    "month": "12",
+    "year": "2026",
+    "seriesActive": true
+  },
+  "standings": [
+    {
+      "position": 1,
+      "playerName": "Giacalone Giuseppe",
+      "points": 132,
+      "events": 1
+    },
+    {
+      "position": 2,
+      "playerName": "Rizzotto Luca",
+      "points": 108,
+      "events": 1
+    },
+    {
+      "position": 3,
+      "playerName": "Bartolini Nico",
+      "points": 90,
+      "events": 1
+    },
+    {
+      "position": 4,
+      "playerName": "Carbone Attilio",
+      "points": 78,
+      "events": 1
+    },
+    {
+      "position": 5,
+      "playerName": "Bolocan Narcis",
+      "points": 66,
+      "events": 1
+    },
+    {
+      "position": 6,
+      "playerName": "Troka Emiliano",
+      "points": 60,
+      "events": 1
+    },
+    {
+      "position": 7,
+      "playerName": "Lucarelli Vitantonio",
+      "points": 54,
+      "events": 1
+    },
+    {
+      "position": 8,
+      "playerName": "Minni Christian",
+      "points": 54,
+      "events": 1
+    },
+    {
+      "position": 9,
+      "playerName": "Munteanu Octavian",
+      "points": 48,
+      "events": 1
+    },
+    {
+      "position": 10,
+      "playerName": "Morgagni Marco",
+      "points": 48,
+      "events": 1
+    },
+    {
+      "position": 11,
+      "playerName": "Sisinni Giuseppe",
+      "points": 42,
+      "events": 1
+    },
+    {
+      "position": 12,
+      "playerName": "Hu Federico",
+      "points": 42,
+      "events": 1
+    },
+    {
+      "position": 13,
+      "playerName": "Malgieri Mathias Vito",
+      "points": 42,
+      "events": 1
+    },
+    {
+      "position": 14,
+      "playerName": "Zheng Yi Yi",
+      "points": 42,
+      "events": 1
+    },
+    {
+      "position": 15,
+      "playerName": "Losi Vanni",
+      "points": 42,
+      "events": 1
+    },
+    {
+      "position": 16,
+      "playerName": "Shlyakhtych Oleg",
+      "points": 36,
+      "events": 1
+    },
+    {
+      "position": 17,
+      "playerName": "Giacometti Roberto",
+      "points": 36,
+      "events": 1
+    },
+    {
+      "position": 18,
+      "playerName": "Agnoletto Simone",
+      "points": 36,
+      "events": 1
+    },
+    {
+      "position": 19,
+      "playerName": "Tofan Dinu",
+      "points": 36,
+      "events": 1
+    },
+    {
+      "position": 20,
+      "playerName": "Pazzaglini Luca",
+      "points": 36,
+      "events": 1
+    },
+    {
+      "position": 21,
+      "playerName": "Cavalera Renato",
+      "points": 30,
+      "events": 1
+    },
+    {
+      "position": 22,
+      "playerName": "Raimondo Guglielmo Francesco",
+      "points": 30,
+      "events": 1
+    },
+    {
+      "position": 23,
+      "playerName": "Caiazza Marco",
+      "points": 30,
+      "events": 1
+    },
+    {
+      "position": 24,
+      "playerName": "Montini Massimiliano",
+      "points": 30,
+      "events": 1
+    },
+    {
+      "position": 25,
+      "playerName": "Pizzasegola Christian",
+      "points": 30,
+      "events": 1
+    },
+    {
+      "position": 26,
+      "playerName": "Xhimi Lena",
+      "points": 30,
+      "events": 1
+    },
+    {
+      "position": 27,
+      "playerName": "Scarpulla Giuseppe",
+      "points": 30,
+      "events": 1
+    },
+    {
+      "position": 28,
+      "playerName": "Della Torre Donato",
+      "points": 30,
+      "events": 1
+    },
+    {
+      "position": 29,
+      "playerName": "Lenzi Federico",
+      "points": 30,
+      "events": 1
+    },
+    {
+      "position": 30,
+      "playerName": "Canzio Donato",
+      "points": 30,
+      "events": 1
+    },
+    {
+      "position": 31,
+      "playerName": "Fikri Yassine",
+      "points": 24,
+      "events": 1
+    },
+    {
+      "position": 32,
+      "playerName": "Ruscelli Luca",
+      "points": 24,
+      "events": 1
+    },
+    {
+      "position": 33,
+      "playerName": "Pesaresi Paolo",
+      "points": 24,
+      "events": 1
+    },
+    {
+      "position": 34,
+      "playerName": "Colace Lorenzo",
+      "points": 24,
+      "events": 1
+    },
+    {
+      "position": 35,
+      "playerName": "Cornello Yuri",
+      "points": 24,
+      "events": 1
+    },
+    {
+      "position": 36,
+      "playerName": "Giaon Mattia",
+      "points": 24,
+      "events": 1
+    },
+    {
+      "position": 37,
+      "playerName": "Pierro Roberto",
+      "points": 24,
+      "events": 1
+    },
+    {
+      "position": 38,
+      "playerName": "Piazza Andrea",
+      "points": 24,
+      "events": 1
+    },
+    {
+      "position": 39,
+      "playerName": "abii",
+      "points": 24,
+      "events": 1
+    },
+    {
+      "position": 40,
+      "playerName": "Mali",
+      "points": 24,
+      "events": 1
+    },
+    {
+      "position": 41,
+      "playerName": "Marinaro Alfonso",
+      "points": 24,
+      "events": 1
+    },
+    {
+      "position": 42,
+      "playerName": "billo",
+      "points": 24,
+      "events": 1
+    },
+    {
+      "position": 43,
+      "playerName": "Caparelli Marco",
+      "points": 24,
+      "events": 1
+    },
+    {
+      "position": 44,
+      "playerName": "Gallo Giorgio",
+      "points": 24,
+      "events": 1
+    },
+    {
+      "position": 45,
+      "playerName": "Borghi Andrea",
+      "points": 24,
+      "events": 1
+    },
+    {
+      "position": 46,
+      "playerName": "Tonarelli Luca",
+      "points": 24,
+      "events": 1
+    },
+    {
+      "position": 47,
+      "playerName": "Vinz",
+      "points": 24,
+      "events": 1
+    },
+    {
+      "position": 48,
+      "playerName": "Ferrini Davide",
+      "points": 24,
+      "events": 1
+    },
+    {
+      "position": 49,
+      "playerName": "De Martino Ciro",
+      "points": 24,
+      "events": 1
+    },
+    {
+      "position": 50,
+      "playerName": "Collina Lamberto",
+      "points": 24,
+      "events": 1
+    },
+    {
+      "position": 51,
+      "playerName": "Conti Roberto",
+      "points": 18,
+      "events": 1
+    },
+    {
+      "position": 52,
+      "playerName": "Rigas Alessandro",
+      "points": 18,
+      "events": 1
+    },
+    {
+      "position": 53,
+      "playerName": "Occhiali Adolfo",
+      "points": 18,
+      "events": 1
+    },
+    {
+      "position": 54,
+      "playerName": "Stoica George Remo",
+      "points": 18,
+      "events": 1
+    },
+    {
+      "position": 55,
+      "playerName": "Cibotaru Sergiu",
+      "points": 18,
+      "events": 1
+    },
+    {
+      "position": 56,
+      "playerName": "Staccioli Emanuele",
+      "points": 18,
+      "events": 1
+    },
+    {
+      "position": 57,
+      "playerName": "Vagni Simone",
+      "points": 18,
+      "events": 1
+    },
+    {
+      "position": 58,
+      "playerName": "Pedrini Juri",
+      "points": 18,
+      "events": 1
+    },
+    {
+      "position": 59,
+      "playerName": "Albani Marco",
+      "points": 18,
+      "events": 1
+    },
+    {
+      "position": 60,
+      "playerName": "Ferrroni Alessandro",
+      "points": 18,
+      "events": 1
+    },
+    {
+      "position": 61,
+      "playerName": "Fratti Alessio",
+      "points": 18,
+      "events": 1
+    },
+    {
+      "position": 62,
+      "playerName": "Bergamini Manuele",
+      "points": 18,
+      "events": 1
+    },
+    {
+      "position": 63,
+      "playerName": "Squarzoni Vittorio",
+      "points": 18,
+      "events": 1
+    },
+    {
+      "position": 64,
+      "playerName": "Logrande Carlo",
+      "points": 18,
+      "events": 1
+    },
+    {
+      "position": 65,
+      "playerName": "CAMIL",
+      "points": 18,
+      "events": 1
+    },
+    {
+      "position": 66,
+      "playerName": "Barbar Lyes",
+      "points": 18,
+      "events": 1
+    },
+    {
+      "position": 67,
+      "playerName": "Sugamele Romano",
+      "points": 18,
+      "events": 1
+    },
+    {
+      "position": 68,
+      "playerName": "Massa Federico",
+      "points": 18,
+      "events": 1
+    },
+    {
+      "position": 69,
+      "playerName": "charlie",
+      "points": 18,
+      "events": 1
+    },
+    {
+      "position": 70,
+      "playerName": "Massarenti Remo",
+      "points": 18,
+      "events": 1
+    },
+    {
+      "position": 71,
+      "playerName": "Donnini Danilo",
+      "points": 18,
+      "events": 1
+    },
+    {
+      "position": 72,
+      "playerName": "Rimini Claudio",
+      "points": 18,
+      "events": 1
+    },
+    {
+      "position": 73,
+      "playerName": "Mohamed Ahmed",
+      "points": 18,
+      "events": 1
+    },
+    {
+      "position": 74,
+      "playerName": "Brinzanu Ion",
+      "points": 18,
+      "events": 1
+    },
+    {
+      "position": 75,
+      "playerName": "Magli Massimo",
+      "points": 18,
+      "events": 1
+    },
+    {
+      "position": 76,
+      "playerName": "Ciciliato Mirco",
+      "points": 18,
+      "events": 1
+    },
+    {
+      "position": 77,
+      "playerName": "Biancuzzo Santi",
+      "points": 18,
+      "events": 1
+    },
+    {
+      "position": 78,
+      "playerName": "Balboni Ferdinando",
+      "points": 18,
+      "events": 1
+    },
+    {
+      "position": 79,
+      "playerName": "Nebbioso Antonio",
+      "points": 18,
+      "events": 1
+    },
+    {
+      "position": 80,
+      "playerName": "Guazzi Gabriele",
+      "points": 18,
+      "events": 1
+    },
+    {
+      "position": 81,
+      "playerName": "Gallo Stefano",
+      "points": 18,
+      "events": 1
+    },
+    {
+      "position": 82,
+      "playerName": "Corobceanu Nicolae",
+      "points": 18,
+      "events": 1
+    },
+    {
+      "position": 83,
+      "playerName": "Bolognesi Daniele",
+      "points": 18,
+      "events": 1
+    },
+    {
+      "position": 84,
+      "playerName": "Tebaldi Gabriele",
+      "points": 18,
+      "events": 1
+    },
+    {
+      "position": 85,
+      "playerName": "Marziotti Jonathan",
+      "points": 18,
+      "events": 1
+    },
+    {
+      "position": 86,
+      "playerName": "Gotu Cristi",
+      "points": 18,
+      "events": 1
+    },
+    {
+      "position": 87,
+      "playerName": "Guidetti Luca",
+      "points": 18,
+      "events": 1
+    },
+    {
+      "position": 88,
+      "playerName": "Rignanese Luigi",
+      "points": 18,
+      "events": 1
+    },
+    {
+      "position": 89,
+      "playerName": "Cestaro Marco",
+      "points": 18,
+      "events": 1
+    },
+    {
+      "position": 90,
+      "playerName": "Dasalla Jarwin",
+      "points": 18,
+      "events": 1
+    },
+    {
+      "position": 91,
+      "playerName": "Bellato Marco",
+      "points": 12,
+      "events": 1
+    },
+    {
+      "position": 92,
+      "playerName": "Tombolini Gianni",
+      "points": 12,
+      "events": 1
+    },
+    {
+      "position": 93,
+      "playerName": "Piemontese Daniele",
+      "points": 12,
+      "events": 1
+    },
+    {
+      "position": 94,
+      "playerName": "Barotto Alberto",
+      "points": 12,
+      "events": 1
+    },
+    {
+      "position": 95,
+      "playerName": "Stanghellini Gabriele",
+      "points": 12,
+      "events": 1
+    },
+    {
+      "position": 96,
+      "playerName": "Moscato Gregorio",
+      "points": 12,
+      "events": 1
+    },
+    {
+      "position": 97,
+      "playerName": "Chiarini Emanuele",
+      "points": 12,
+      "events": 1
+    },
+    {
+      "position": 98,
+      "playerName": "salomone",
+      "points": 12,
+      "events": 1
+    },
+    {
+      "position": 99,
+      "playerName": "Taormina Simone",
+      "points": 12,
+      "events": 1
+    },
+    {
+      "position": 100,
+      "playerName": "Costa Ciro",
+      "points": 12,
+      "events": 1
+    },
+    {
+      "position": 101,
+      "playerName": "leooo",
+      "points": 12,
+      "events": 1
+    },
+    {
+      "position": 102,
+      "playerName": "Cassano Francesco",
+      "points": 12,
+      "events": 1
+    },
+    {
+      "position": 103,
+      "playerName": "Giacomini Gabriele",
+      "points": 12,
+      "events": 1
+    },
+    {
+      "position": 104,
+      "playerName": "Saragoni Matteo",
+      "points": 12,
+      "events": 1
+    },
+    {
+      "position": 105,
+      "playerName": "Zerbetto Alex",
+      "points": 12,
+      "events": 1
+    },
+    {
+      "position": 106,
+      "playerName": "Sparacca Renzo",
+      "points": 12,
+      "events": 1
+    },
+    {
+      "position": 107,
+      "playerName": "Isaj Artan",
+      "points": 12,
+      "events": 1
+    },
+    {
+      "position": 108,
+      "playerName": "Facente Salvatore",
+      "points": 12,
+      "events": 1
+    },
+    {
+      "position": 109,
+      "playerName": "Travascio Davide",
+      "points": 12,
+      "events": 1
+    },
+    {
+      "position": 110,
+      "playerName": "Masoni Leonardo",
+      "points": 12,
+      "events": 1
+    },
+    {
+      "position": 111,
+      "playerName": "Barboni Lino",
+      "points": 12,
+      "events": 1
+    },
+    {
+      "position": 112,
+      "playerName": "Mavelli Antonio",
+      "points": 12,
+      "events": 1
+    },
+    {
+      "position": 113,
+      "playerName": "Buscaroli Federico",
+      "points": 12,
+      "events": 1
+    },
+    {
+      "position": 114,
+      "playerName": "Ciantia Santo",
+      "points": 12,
+      "events": 1
+    },
+    {
+      "position": 115,
+      "playerName": "Raia Gaspare",
+      "points": 12,
+      "events": 1
+    },
+    {
+      "position": 116,
+      "playerName": "Mercurio Mario",
+      "points": 12,
+      "events": 1
+    },
+    {
+      "position": 117,
+      "playerName": "geppo",
+      "points": 12,
+      "events": 1
+    },
+    {
+      "position": 118,
+      "playerName": "Perrucci Remo",
+      "points": 12,
+      "events": 1
+    },
+    {
+      "position": 119,
+      "playerName": "Albano Fedele",
+      "points": 12,
+      "events": 1
+    },
+    {
+      "position": 120,
+      "playerName": "Campisi Salvatore",
+      "points": 12,
+      "events": 1
+    },
+    {
+      "position": 121,
+      "playerName": "Aquitani Mattia",
+      "points": 12,
+      "events": 1
+    },
+    {
+      "position": 122,
+      "playerName": "Hystuna Albion",
+      "points": 12,
+      "events": 1
+    },
+    {
+      "position": 123,
+      "playerName": "Caroli Stefano",
+      "points": 12,
+      "events": 1
+    },
+    {
+      "position": 124,
+      "playerName": "Nobili Fabio",
+      "points": 12,
+      "events": 1
+    },
+    {
+      "position": 125,
+      "playerName": "Pillitteri Salvatore",
+      "points": 12,
+      "events": 1
+    },
+    {
+      "position": 126,
+      "playerName": "Arena Antonio",
+      "points": 12,
+      "events": 1
+    },
+    {
+      "position": 127,
+      "playerName": "Buccolieri Gregorio",
+      "points": 12,
+      "events": 1
+    },
+    {
+      "position": 128,
+      "playerName": "Pederzoli Andrea",
+      "points": 12,
+      "events": 1
+    },
+    {
+      "position": 129,
+      "playerName": "Loffredo Salvatore",
+      "points": 12,
+      "events": 1
+    },
+    {
+      "position": 130,
+      "playerName": "Coppola Angelo",
+      "points": 12,
+      "events": 1
+    },
+    {
+      "position": 131,
+      "playerName": "VELOX",
+      "points": 12,
+      "events": 1
+    },
+    {
+      "position": 132,
+      "playerName": "Pacente Carmelo",
+      "points": 12,
+      "events": 1
+    },
+    {
+      "position": 133,
+      "playerName": "doctor house",
+      "points": 12,
+      "events": 1
+    },
+    {
+      "position": 134,
+      "playerName": "Capo Clara",
+      "points": 12,
+      "events": 1
+    },
+    {
+      "position": 135,
+      "playerName": "Argagni Andrea",
+      "points": 12,
+      "events": 1
+    },
+    {
+      "position": 136,
+      "playerName": "Giardino Luigi",
+      "points": 12,
+      "events": 1
+    },
+    {
+      "position": 137,
+      "playerName": "Schiralli Massimo",
+      "points": 12,
+      "events": 1
+    },
+    {
+      "position": 138,
+      "playerName": "Cherubini Marcello",
+      "points": 12,
+      "events": 1
+    },
+    {
+      "position": 139,
+      "playerName": "velox2",
+      "points": 12,
+      "events": 1
+    },
+    {
+      "position": 140,
+      "playerName": "Tattini Gianluigi",
+      "points": 12,
+      "events": 1
+    },
+    {
+      "position": 141,
+      "playerName": "Canella Patrich",
+      "points": 12,
+      "events": 1
+    },
+    {
+      "position": 142,
+      "playerName": "Pan Hao",
+      "points": 12,
+      "events": 1
+    },
+    {
+      "position": 143,
+      "playerName": "Chiodo Ferdinando",
+      "points": 12,
+      "events": 1
+    },
+    {
+      "position": 144,
+      "playerName": "Ciobotaru Madalina",
+      "points": 12,
+      "events": 1
+    },
+    {
+      "position": 145,
+      "playerName": "Pietrasanta Mitzi",
+      "points": 12,
+      "events": 1
+    },
+    {
+      "position": 146,
+      "playerName": "Balboni Paolo",
+      "points": 12,
+      "events": 1
+    },
+    {
+      "position": 147,
+      "playerName": "Jianu Madalin",
+      "points": 12,
+      "events": 1
+    },
+    {
+      "position": 148,
+      "playerName": "Lo Russo Francesco",
+      "points": 12,
+      "events": 1
+    },
+    {
+      "position": 149,
+      "playerName": "Mezzapelle Piero",
+      "points": 12,
+      "events": 1
+    },
+    {
+      "position": 150,
+      "playerName": "Titone Salvatore",
+      "points": 12,
+      "events": 1
+    },
+    {
+      "position": 151,
+      "playerName": "Fedi Andrea",
+      "points": 12,
+      "events": 1
+    },
+    {
+      "position": 152,
+      "playerName": "Arzilli Pietro",
+      "points": 12,
+      "events": 1
+    },
+    {
+      "position": 153,
+      "playerName": "Salvato Thomas",
+      "points": 12,
+      "events": 1
+    },
+    {
+      "position": 154,
+      "playerName": "Mezzadri Mauro",
+      "points": 12,
+      "events": 1
+    },
+    {
+      "position": 155,
+      "playerName": "CREMA",
+      "points": 12,
+      "events": 1
+    },
+    {
+      "position": 156,
+      "playerName": "Scrima Francesco",
+      "points": 12,
+      "events": 1
+    },
+    {
+      "position": 157,
+      "playerName": "Gianquinto Mario",
+      "points": 12,
+      "events": 1
+    },
+    {
+      "position": 158,
+      "playerName": "Zamfir Mihai",
+      "points": 12,
+      "events": 1
+    },
+    {
+      "position": 159,
+      "playerName": "Resca Daniele",
+      "points": 12,
+      "events": 1
+    }
+  ]
+}
