@@ -8,9 +8,9 @@ import { Button } from "@/components/ui/Button";
 import { Reveal } from "@/components/ui/Reveal";
 import { EventCard, SeriesCard } from "@/components/events/EventCard";
 
-// Quante card mostrare: 6 riempiono la griglia sia a 3 colonne (computer)
-// sia a 2 (tablet).
-const MAX_CARDS = 6;
+// Nella home solo i primi 4 (griglia 2×2): tutti gli altri sono nella
+// pagina Tornei.
+const MAX_CARDS = 4;
 
 export function ProssimiTornei() {
   // Tornei singoli e multi-day insieme, nello stesso ordine della pagina
@@ -27,9 +27,9 @@ export function ProssimiTornei() {
         />
 
         {items.length > 0 ? (
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:gap-6">
             {items.map((item, i) => (
-              <Reveal key={torneoItemKey(item)} delay={0.06 * (i % 3)} className="flex">
+              <Reveal key={torneoItemKey(item)} delay={0.06 * (i % 2)} className="flex">
                 {item.kind === "series" ? (
                   <SeriesCard series={item.series} flightCount={item.flightCount} priority={i === 0} />
                 ) : (

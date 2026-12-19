@@ -126,42 +126,22 @@ export type StatItem = { label: string; value: string; gold?: boolean; icon?: Lu
 // Dati affiancati e separati da una riga sottile. Compaiono solo quelli
 // presenti: niente colonne con il trattino. "highlight": riga dorata a tutta
 // larghezza in fondo al blocco (es. il garantito, quando c'è).
-// "dense": spazi più stretti e icone solo da tablet in su, per far stare tre
-// colonne anche nei telefoni più piccoli.
-export function StatStrip({
-  items,
-  highlight,
-  dense = false,
-}: {
-  items: StatItem[];
-  highlight?: { label: string; value: string };
-  dense?: boolean;
-}) {
+export function StatStrip({ items, highlight }: { items: StatItem[]; highlight?: { label: string; value: string } }) {
   return (
     <div className="overflow-hidden rounded-xl border border-white/[0.07] bg-black/45">
       <div
         className="grid divide-x divide-white/[0.07]"
-        // "dense": ogni colonna è larga almeno quanto il suo contenuto (un buy-in
-        // corto lascia spazio a "20/25 min"), il resto si divide in parti uguali.
-        style={{ gridTemplateColumns: `repeat(${items.length}, ${dense ? "minmax(max-content, 1fr)" : "minmax(0, 1fr)"})` }}
+        style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}
       >
         {items.map((item) => (
-          <div key={item.label} className={cn("flex min-w-0 flex-col gap-1 py-2.5", dense ? "px-2.5 sm:px-3" : "px-3")}>
-            <span
-              className={cn(
-                "flex items-center gap-1.5 text-[10px] font-medium uppercase leading-none text-muted",
-                dense ? "tracking-[0.1em] sm:tracking-[0.14em]" : "tracking-[0.14em]"
-              )}
-            >
-              {item.icon ? (
-                <item.icon size={11} className={cn("shrink-0 text-gold/80", dense && "hidden sm:block")} />
-              ) : null}
+          <div key={item.label} className="flex min-w-0 flex-col gap-1 px-3 py-2.5">
+            <span className="flex items-center gap-1.5 text-[10px] font-medium uppercase leading-none tracking-[0.14em] text-muted">
+              {item.icon ? <item.icon size={11} className="shrink-0 text-gold/80" /> : null}
               <span className="truncate">{item.label}</span>
             </span>
             <span
               className={cn(
-                "tabular truncate font-semibold leading-tight",
-                dense ? "text-sm sm:text-[15px]" : "text-[15px]",
+                "tabular truncate text-[15px] font-semibold leading-tight",
                 item.gold ? "text-gold-light" : "text-foreground"
               )}
             >
