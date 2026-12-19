@@ -4,13 +4,13 @@ import { useMemo } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { motion, useReducedMotion } from "framer-motion";
-import { CalendarRange, ChevronRight, Clock, Layers } from "lucide-react";
-import { format, parseISO } from "date-fns";
+import { ArrowRight, CalendarRange, ChevronRight, Clock, Layers } from "lucide-react";
+import { differenceInCalendarDays, format, parseISO } from "date-fns";
 import { it } from "date-fns/locale";
 import type { Event } from "@/lib/schemas/event";
 import type { Series } from "@/lib/schemas/series";
-import { cn, formatDateRangeShortIt, formatNumberIt } from "@/lib/utils";
-import { DateTile, EventSummary, PosterBackdrop, StatStrip } from "@/components/events/card-parts";
+import { cn, formatNumberIt } from "@/lib/utils";
+import { EventSummary, PosterBackdrop, StatStrip } from "@/components/events/card-parts";
 
 const ease = [0.2, 0.8, 0.2, 1] as const;
 
@@ -220,12 +220,13 @@ function TorneoRowWide({ event, seriesTitle }: { event: Event; seriesTitle?: str
   );
 }
 
-// Riga di un multi-day: stessa forma dei tornei singoli, con l'etichetta
-// "Multi-day", le date di inizio e fine al posto dell'orario e solo il
-// garantito complessivo tra i dati.
+// Riga di un multi-day: stessa forma dei tornei singoli, ma con la data di
+// inizio E quella di fine in grande (inizio → fine), l'etichetta "Multi-day",
+// la durata al posto dell'orario e solo il garantito complessivo tra i dati.
 function SeriesRow({ series, flightCount }: { series: Series; flightCount: number }) {
   const tag = `Multi-day${flightCount > 0 ? ` · ${flightCount} ${flightCount === 1 ? "tappa" : "tappe"}` : ""}`;
-  const range = formatDateRangeShortIt(series.startDate, series.endDate);
+  const days = differenceInCalendarDays(parseISO(series.endDate), parseISO(series.startDate)) + 1;
+  const duration = `${days} ${days === 1 ? "giorno" : "giorni"}`;
 
   return (
     <>
@@ -237,7 +238,7 @@ function SeriesRow({ series, flightCount }: { series: Series; flightCount: numbe
         <PosterBackdrop src={series.images[0]} />
         <div className="relative flex flex-col gap-3.5">
           <div className="flex items-center gap-3.5">
-            <DateTile date={series.startDate} />
+            <DateRangeTile start={series.startDate} end={series.endDate} />
             <div className="flex min-w-0 flex-1 flex-col gap-1">
               <span className="flex min-w-0 items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-gold-light/90">
                 <Layers size={12} className="shrink-0" />
@@ -248,7 +249,7 @@ function SeriesRow({ series, flightCount }: { series: Series; flightCount: numbe
               </h3>
               <span className="tabular flex items-center gap-1.5 text-sm text-foreground/70">
                 <CalendarRange size={13} className="text-gold/80" />
-                {range}
+                {duration}
               </span>
             </div>
             <ChevronRight size={18} className="shrink-0 self-center text-muted" />
@@ -275,7 +276,11 @@ function SeriesRow({ series, flightCount }: { series: Series; flightCount: numbe
           <div className="absolute inset-0 rounded-xl ring-1 ring-inset ring-white/10" />
         </div>
 
-        <DateColumn date={parseISO(series.startDate)} />
+        <div className="flex shrink-0 items-center gap-1">
+          <DateColumn date={parseISO(series.startDate)} />
+          <ArrowRight size={14} aria-label="fino a" className="shrink-0 text-gold/70" />
+          <DateColumn date={parseISO(series.endDate)} />
+        </div>
 
         <span aria-hidden="true" className="my-2 w-px shrink-0 bg-white/[0.06]" />
 
@@ -290,7 +295,7 @@ function SeriesRow({ series, flightCount }: { series: Series; flightCount: numbe
             </span>
             <span className="tabular flex items-center gap-1.5 text-sm text-foreground/70">
               <CalendarRange size={13} className="text-gold/80" />
-              {range}
+              {duration}
             </span>
           </div>
 
@@ -305,6 +310,35 @@ function SeriesRow({ series, flightCount }: { series: Series; flightCount: numbe
         </div>
       </Link>
     </>
+  );
+}
+
+// Telefono: riquadro dorato come quello dei tornei singoli, ma con due date
+// (inizio → fine) affiancate.
+function DateRangeTile({ start, end }: { start: string; end: string }) {
+  return (
+    <div className="flex shrink-0 items-center overflow-hidden rounded-xl border border-gold/20 bg-gold/[0.06]">
+      <TileDay date={start} />
+      <ArrowRight size={12} aria-label="fino a" className="shrink-0 text-gold/70" />
+      <TileDay date={end} />
+    </div>
+  );
+}
+
+function TileDay({ date }: { date: string }) {
+  const d = parseISO(date);
+  return (
+    <div className="flex w-12 flex-col items-center py-2">
+      <span className="text-[10px] font-semibold uppercase leading-none tracking-[0.12em] text-foreground/60">
+        {format(d, "EEE", { locale: it })}
+      </span>
+      <span className="tabular mt-1 font-display text-2xl font-semibold leading-none text-foreground">
+        {format(d, "d")}
+      </span>
+      <span className="mt-1 text-[10px] font-semibold uppercase leading-none tracking-[0.12em] text-gold-light">
+        {format(d, "MMM", { locale: it })}
+      </span>
+    </div>
   );
 }
 
