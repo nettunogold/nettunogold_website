@@ -1242,7 +1242,12 @@
           "Il buy-in è obbligatorio (numero in euro)"
         );
 
-        var SerieDettagliControl = numberSection([{ key: "guaranteed", label: "GARANTITO", int: false }]);
+        var SerieDettagliControl = numberSection([
+          { key: "guaranteed", label: "GARANTITO", int: false },
+          // Premio garantito al primo, come per i tornei singoli: compare
+          // nella pagina del multi-day, sotto il garantito ("1.000 al primo").
+          { key: "firstPrize", label: "GTD PRIMO", int: false },
+        ]);
 
         // ---------------- LOCANDINA ----------------
         // Pool di immagini inizialmente vuoto (= verrà usata la locandina di

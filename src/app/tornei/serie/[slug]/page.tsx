@@ -79,7 +79,11 @@ export default async function SeriePage({
         {series.title}
       </DetailTitle>
 
-      {series.guaranteed ? <GuaranteedPanel label="Montepremi garantito complessivo" amount={series.guaranteed} /> : null}
+      {series.guaranteed ? (
+        <GuaranteedPanel label="Montepremi garantito complessivo" amount={series.guaranteed} firstPrize={series.firstPrize} />
+      ) : series.firstPrize ? (
+        <GuaranteedPanel label="Garantito al primo" amount={series.firstPrize} />
+      ) : null}
 
       <Reveal className="flex flex-col gap-3">
         <h2 className="font-display text-2xl font-bold tracking-tight text-foreground">Tappe e flight</h2>

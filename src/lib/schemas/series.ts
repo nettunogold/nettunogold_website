@@ -36,6 +36,9 @@ const informazioniGroupSchema = z.object({
 
 const dettagliGroupSchema = z.object({
   guaranteed: optionalNumber(z.number("Il garantito complessivo deve essere un numero (in euro)").nonnegative()),
+  // Premio garantito al primo classificato (in euro), come per i tornei
+  // singoli. Compare nella pagina del multi-day, sotto il garantito.
+  firstPrize: optionalNumber(z.number("Il GTD primo deve essere un numero (in euro)").nonnegative()),
 });
 
 const seriesShape = z.object({
@@ -51,7 +54,7 @@ const seriesShape = z.object({
     .default(null),
 
   informazioni: informazioniGroupSchema,
-  dettagli: dettagliGroupSchema.default({ guaranteed: null }),
+  dettagli: dettagliGroupSchema.default({ guaranteed: null, firstPrize: null }),
 
   // Una o più locandine, mostrate incolonnate nell'ordine in cui sono state
   // aggiunte. Il pannello salva una lista vuota quando non ce ne sono: in
@@ -80,6 +83,7 @@ export const seriesSchema = seriesShape.transform((data) => {
     description: data.description,
     images: data.images,
     guaranteed: data.dettagli.guaranteed,
+    firstPrize: data.dettagli.firstPrize,
     startDate,
     endDate,
   };
