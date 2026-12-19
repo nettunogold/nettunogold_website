@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Sora, Plus_Jakarta_Sans, Cinzel } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -7,26 +7,31 @@ import { AgeGate } from "@/components/layout/AgeGate";
 import { AGE_GATE_SCRIPT } from "@/lib/age-gate";
 import { SITE_URL, businessInfo } from "@/lib/site-config";
 
+// I caratteri sono file nel progetto (src/app/fonts, caratteri latini, da
+// Google Fonts, licenza OFL) e non vengono scaricati durante la build: con
+// next/font/google la build su Netlify falliva a caso ("next/font/google
+// queries have exactly one entry", 19/12/2026).
+
 // Titoli: Sora (geometrico, moderno). Testo: Plus Jakarta Sans.
-const sora = Sora({
+const sora = localFont({
+  src: "./fonts/sora.woff2",
   variable: "--font-sora",
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700", "800"],
+  weight: "300 800",
   display: "swap",
 });
 
-const jakarta = Plus_Jakarta_Sans({
+const jakarta = localFont({
+  src: "./fonts/plus-jakarta-sans.woff2",
   variable: "--font-jakarta",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+  weight: "400 800",
   display: "swap",
 });
 
 // Marchio "NETTUNO GOLD": Cinzel, alternativa libera ispirata al Trajan del logo.
-const cinzel = Cinzel({
+const cinzel = localFont({
+  src: "./fonts/cinzel.woff2",
   variable: "--font-cinzel",
-  subsets: ["latin"],
-  weight: ["600", "700"],
+  weight: "600 700",
   display: "swap",
 });
 
