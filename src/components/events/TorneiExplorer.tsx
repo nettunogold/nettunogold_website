@@ -4,36 +4,70 @@ import { useMemo } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { motion, useReducedMotion } from "framer-motion";
-import { ChevronRight, Clock, Layers } from "lucide-react";
+import { CalendarRange, ChevronRight, Clock, Layers } from "lucide-react";
 import { format, parseISO } from "date-fns";
 import { it } from "date-fns/locale";
 import type { Event } from "@/lib/schemas/event";
-import { cn, formatNumberIt } from "@/lib/utils";
-import { EventSummary, PosterBackdrop } from "@/components/events/card-parts";
+import type { Series } from "@/lib/schemas/series";
+import { cn, formatDateRangeShortIt, formatNumberIt } from "@/lib/utils";
+import { DateTile, EventSummary, PosterBackdrop, StatStrip } from "@/components/events/card-parts";
 
 const ease = [0.2, 0.8, 0.2, 1] as const;
 
-// Elenco dei tornei in programma in stile "lobby": gruppi per mese e una riga
-// per torneo con le informazioni chiave allineate in colonne.
+// Una voce della lista: un torneo singolo oppure un multi-day intero.
+type Item =
+  | { kind: "event"; date: string; event: Event }
+  | { kind: "series"; date: string; series: Series; flightCount: number };
+
+// Ordine cronologico unico: i tornei singoli per data (e orario a parità di
+// data), i multi-day per data di INIZIO. Un multi-day che comincia lo stesso
+// giorno di un torneo singolo viene prima.
+function compareItems(a: Item, b: Item): number {
+  if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+  if (a.kind !== b.kind) return a.kind === "series" ? -1 : 1;
+  if (a.kind === "event" && b.kind === "event") return a.event.time.localeCompare(b.event.time);
+  if (a.kind === "series" && b.kind === "series") return a.series.endDate.localeCompare(b.series.endDate);
+  return 0;
+}
+
+// Elenco unico dei tornei in programma in stile "lobby": tornei singoli e
+// multi-day insieme, in ordine cronologico, a gruppi per mese.
+// I flight di un multi-day in elenco non compaiono come righe a parte: si
+// vedono nella pagina del multi-day.
 export function TorneiExplorer({
   events,
+  series = [],
   seriesTitles = {},
 }: {
   events: Event[];
+  series?: Series[];
   seriesTitles?: Record<string, string>;
 }) {
   const reduce = useReducedMotion();
 
   const groups = useMemo(() => {
-    const map = new Map<string, Event[]>();
-    for (const event of events) {
-      const key = event.date.slice(0, 7);
-      map.set(key, [...(map.get(key) ?? []), event]);
+    const listed = new Set(series.map((s) => s.slug));
+    const items: Item[] = [
+      ...series.map((s) => ({
+        kind: "series" as const,
+        date: s.startDate,
+        series: s,
+        flightCount: events.filter((event) => event.seriesSlug === s.slug).length,
+      })),
+      ...events
+        .filter((event) => !(event.seriesSlug && listed.has(event.seriesSlug)))
+        .map((event) => ({ kind: "event" as const, date: event.date, event })),
+    ].sort(compareItems);
+
+    const map = new Map<string, Item[]>();
+    for (const item of items) {
+      const key = item.date.slice(0, 7);
+      map.set(key, [...(map.get(key) ?? []), item]);
     }
     return [...map.entries()];
-  }, [events]);
+  }, [events, series]);
 
-  if (events.length === 0) {
+  if (groups.length === 0) {
     return (
       <div className="card-soft mx-auto flex max-w-md flex-col items-center gap-2 px-6 py-10 text-center">
         <span className="font-display text-lg font-semibold text-foreground">Nessun torneo in programma</span>
@@ -56,18 +90,26 @@ export function TorneiExplorer({
             </span>
           </div>
           <ul className="flex flex-col gap-2.5">
-            {list.map((event, i) => (
+            {list.map((item, i) => (
               <motion.li
-                key={event.slug}
+                key={item.kind === "series" ? `serie:${item.series.slug}` : `torneo:${item.event.slug}`}
                 initial={reduce ? false : { opacity: 0, y: 10 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-40px" }}
                 transition={{ duration: 0.5, delay: Math.min(i, 6) * 0.04, ease }}
               >
-                <TorneoRow
-                  event={event}
-                  seriesTitle={event.seriesSlug ? (seriesTitles[event.seriesSlug] ?? event.seriesSlug) : undefined}
-                />
+                {item.kind === "series" ? (
+                  <SeriesRow series={item.series} flightCount={item.flightCount} />
+                ) : (
+                  <TorneoRow
+                    event={item.event}
+                    seriesTitle={
+                      item.event.seriesSlug
+                        ? (seriesTitles[item.event.seriesSlug] ?? item.event.seriesSlug)
+                        : undefined
+                    }
+                  />
+                )}
               </motion.li>
             ))}
           </ul>
@@ -93,6 +135,12 @@ function Stat({ label, value, gold = false }: { label: string; value: number | n
       </span>
     </div>
   );
+}
+
+// Spazio vuoto largo quanto una colonna "Stat": nelle righe dei multi-day
+// tiene allineato il garantito con quello dei tornei singoli.
+function StatSpacer() {
+  return <div aria-hidden="true" className="w-[4.5rem] md:w-20" />;
 }
 
 function TorneoRow({ event, seriesTitle }: { event: Event; seriesTitle?: string }) {
@@ -134,18 +182,7 @@ function TorneoRowWide({ event, seriesTitle }: { event: Event; seriesTitle?: str
         <div className="absolute inset-0 rounded-xl ring-1 ring-inset ring-white/10" />
       </div>
 
-      {/* Data */}
-      <div className="flex w-12 shrink-0 flex-col items-center justify-center sm:w-14">
-        <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted">
-          {format(date, "EEE", { locale: it })}
-        </span>
-        <span className="tabular font-display text-2xl font-semibold leading-tight text-foreground sm:text-3xl">
-          {format(date, "d")}
-        </span>
-        <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-gold/80">
-          {format(date, "MMM", { locale: it })}
-        </span>
-      </div>
+      <DateColumn date={date} />
 
       <span aria-hidden="true" className="my-2 w-px shrink-0 bg-white/[0.06]" />
 
@@ -176,11 +213,121 @@ function TorneoRowWide({ event, seriesTitle }: { event: Event; seriesTitle?: str
           <span className="hidden lg:block">
             <Stat label="Stack" value={event.startingStack} />
           </span>
-          <span className="ml-auto hidden h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/[0.08] text-muted transition-all duration-300 group-hover:translate-x-0.5 group-hover:border-gold/30 group-hover:text-gold-light md:flex">
-            <ChevronRight size={16} />
-          </span>
+          <RowArrow />
         </div>
       </div>
     </Link>
+  );
+}
+
+// Riga di un multi-day: stessa forma dei tornei singoli, con l'etichetta
+// "Multi-day", le date di inizio e fine al posto dell'orario e solo il
+// garantito complessivo tra i dati.
+function SeriesRow({ series, flightCount }: { series: Series; flightCount: number }) {
+  const tag = `Multi-day${flightCount > 0 ? ` · ${flightCount} ${flightCount === 1 ? "tappa" : "tappe"}` : ""}`;
+  const range = formatDateRangeShortIt(series.startDate, series.endDate);
+
+  return (
+    <>
+      {/* Telefono */}
+      <Link
+        href={`/tornei/serie/${series.slug}`}
+        className="card-soft group relative block overflow-hidden p-3.5 md:hidden"
+      >
+        <PosterBackdrop src={series.images[0]} />
+        <div className="relative flex flex-col gap-3.5">
+          <div className="flex items-center gap-3.5">
+            <DateTile date={series.startDate} />
+            <div className="flex min-w-0 flex-1 flex-col gap-1">
+              <span className="flex min-w-0 items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-gold-light/90">
+                <Layers size={12} className="shrink-0" />
+                <span className="truncate">{tag}</span>
+              </span>
+              <h3 className="line-clamp-2 font-display text-[17px] font-semibold leading-snug text-foreground transition-colors duration-300 group-hover:text-gold-light">
+                {series.title}
+              </h3>
+              <span className="tabular flex items-center gap-1.5 text-sm text-foreground/70">
+                <CalendarRange size={13} className="text-gold/80" />
+                {range}
+              </span>
+            </div>
+            <ChevronRight size={18} className="shrink-0 self-center text-muted" />
+          </div>
+          {series.guaranteed ? (
+            <StatStrip items={[{ label: "Garantito", value: formatNumberIt(series.guaranteed), gold: true }]} />
+          ) : null}
+        </div>
+      </Link>
+
+      {/* Computer e tablet */}
+      <Link
+        href={`/tornei/serie/${series.slug}`}
+        className="card-soft group hidden items-stretch gap-5 overflow-hidden p-3 md:flex"
+      >
+        <div className="relative w-16 shrink-0 overflow-hidden rounded-xl bg-white/[0.03] sm:w-20">
+          <Image
+            src={series.images[0]}
+            alt={`Locandina ${series.title}`}
+            fill
+            sizes="80px"
+            className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+          />
+          <div className="absolute inset-0 rounded-xl ring-1 ring-inset ring-white/10" />
+        </div>
+
+        <DateColumn date={parseISO(series.startDate)} />
+
+        <span aria-hidden="true" className="my-2 w-px shrink-0 bg-white/[0.06]" />
+
+        <div className="flex min-w-0 flex-1 flex-col justify-center gap-3 py-1 pr-1 md:flex-row md:items-center md:justify-between md:gap-6">
+          <div className="flex min-w-0 flex-col gap-1.5">
+            <span className="flex w-fit max-w-full items-center gap-1.5 rounded-full border border-gold/20 bg-gold/[0.07] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-gold-light/90">
+              <Layers size={11} className="shrink-0" />
+              <span className="truncate">{tag}</span>
+            </span>
+            <span className="line-clamp-2 font-display text-base font-semibold leading-snug md:truncate text-foreground transition-colors duration-300 group-hover:text-gold-light sm:text-lg">
+              {series.title}
+            </span>
+            <span className="tabular flex items-center gap-1.5 text-sm text-foreground/70">
+              <CalendarRange size={13} className="text-gold/80" />
+              {range}
+            </span>
+          </div>
+
+          <div className="flex shrink-0 items-center gap-3 sm:gap-5">
+            <StatSpacer />
+            {series.guaranteed ? <Stat label="Garantito" value={series.guaranteed} gold /> : <StatSpacer />}
+            <span className="hidden lg:block">
+              <StatSpacer />
+            </span>
+            <RowArrow />
+          </div>
+        </div>
+      </Link>
+    </>
+  );
+}
+
+function DateColumn({ date }: { date: Date }) {
+  return (
+    <div className="flex w-12 shrink-0 flex-col items-center justify-center sm:w-14">
+      <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted">
+        {format(date, "EEE", { locale: it })}
+      </span>
+      <span className="tabular font-display text-2xl font-semibold leading-tight text-foreground sm:text-3xl">
+        {format(date, "d")}
+      </span>
+      <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-gold/80">
+        {format(date, "MMM", { locale: it })}
+      </span>
+    </div>
+  );
+}
+
+function RowArrow() {
+  return (
+    <span className="ml-auto hidden h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/[0.08] text-muted transition-all duration-300 group-hover:translate-x-0.5 group-hover:border-gold/30 group-hover:text-gold-light md:flex">
+      <ChevronRight size={16} />
+    </span>
   );
 }
