@@ -1,14 +1,21 @@
 import { ArrowRight } from "lucide-react";
 import { getUpcomingEvents } from "@/lib/data/events";
-import { getAllSeries } from "@/lib/data/series";
+import { getActiveSeries, getAllSeries } from "@/lib/data/series";
+import { buildTorneiList, torneoItemKey } from "@/lib/tornei-lista";
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Button } from "@/components/ui/Button";
 import { Reveal } from "@/components/ui/Reveal";
-import { EventCard } from "@/components/events/EventCard";
+import { EventCard, SeriesCard } from "@/components/events/EventCard";
+
+// Quante card mostrare: 6 riempiono la griglia sia a 3 colonne (computer)
+// sia a 2 (tablet).
+const MAX_CARDS = 6;
 
 export function ProssimiTornei() {
-  const events = getUpcomingEvents().slice(0, 4);
+  // Tornei singoli e multi-day insieme, nello stesso ordine della pagina
+  // Tornei (i multi-day alla data di inizio).
+  const items = buildTorneiList(getUpcomingEvents(), getActiveSeries()).slice(0, MAX_CARDS);
   const seriesTitles = Object.fromEntries(getAllSeries().map((series) => [series.slug, series.title]));
 
   return (
@@ -19,15 +26,19 @@ export function ProssimiTornei() {
           subtitle="I prossimi appuntamenti in sala."
         />
 
-        {events.length > 0 ? (
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {events.map((event, i) => (
-              <Reveal key={event.slug} delay={0.08 * i} className="flex">
-                <EventCard
-                  event={event}
-                  priority={i === 0}
-                  seriesTitle={event.seriesSlug ? seriesTitles[event.seriesSlug] : undefined}
-                />
+        {items.length > 0 ? (
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+            {items.map((item, i) => (
+              <Reveal key={torneoItemKey(item)} delay={0.06 * (i % 3)} className="flex">
+                {item.kind === "series" ? (
+                  <SeriesCard series={item.series} flightCount={item.flightCount} priority={i === 0} />
+                ) : (
+                  <EventCard
+                    event={item.event}
+                    priority={i === 0}
+                    seriesTitle={item.event.seriesSlug ? seriesTitles[item.event.seriesSlug] : undefined}
+                  />
+                )}
               </Reveal>
             ))}
           </div>

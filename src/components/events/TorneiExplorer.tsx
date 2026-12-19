@@ -10,25 +10,10 @@ import { it } from "date-fns/locale";
 import type { Event } from "@/lib/schemas/event";
 import type { Series } from "@/lib/schemas/series";
 import { cn, formatNumberIt } from "@/lib/utils";
-import { EventSummary, PosterBackdrop, StatStrip } from "@/components/events/card-parts";
+import { DateRangeTile, EventSummary, PosterBackdrop, StatStrip } from "@/components/events/card-parts";
+import { buildTorneiList, torneoItemKey, type TorneoItem } from "@/lib/tornei-lista";
 
 const ease = [0.2, 0.8, 0.2, 1] as const;
-
-// Una voce della lista: un torneo singolo oppure un multi-day intero.
-type Item =
-  | { kind: "event"; date: string; event: Event }
-  | { kind: "series"; date: string; series: Series; flightCount: number };
-
-// Ordine cronologico unico: i tornei singoli per data (e orario a parità di
-// data), i multi-day per data di INIZIO. Un multi-day che comincia lo stesso
-// giorno di un torneo singolo viene prima.
-function compareItems(a: Item, b: Item): number {
-  if (a.date !== b.date) return a.date < b.date ? -1 : 1;
-  if (a.kind !== b.kind) return a.kind === "series" ? -1 : 1;
-  if (a.kind === "event" && b.kind === "event") return a.event.time.localeCompare(b.event.time);
-  if (a.kind === "series" && b.kind === "series") return a.series.endDate.localeCompare(b.series.endDate);
-  return 0;
-}
 
 // Elenco unico dei tornei in programma in stile "lobby": tornei singoli e
 // multi-day insieme, in ordine cronologico, a gruppi per mese.
@@ -46,20 +31,9 @@ export function TorneiExplorer({
   const reduce = useReducedMotion();
 
   const groups = useMemo(() => {
-    const listed = new Set(series.map((s) => s.slug));
-    const items: Item[] = [
-      ...series.map((s) => ({
-        kind: "series" as const,
-        date: s.startDate,
-        series: s,
-        flightCount: events.filter((event) => event.seriesSlug === s.slug).length,
-      })),
-      ...events
-        .filter((event) => !(event.seriesSlug && listed.has(event.seriesSlug)))
-        .map((event) => ({ kind: "event" as const, date: event.date, event })),
-    ].sort(compareItems);
+    const items = buildTorneiList(events, series);
 
-    const map = new Map<string, Item[]>();
+    const map = new Map<string, TorneoItem[]>();
     for (const item of items) {
       const key = item.date.slice(0, 7);
       map.set(key, [...(map.get(key) ?? []), item]);
@@ -92,7 +66,7 @@ export function TorneiExplorer({
           <ul className="flex flex-col gap-2.5">
             {list.map((item, i) => (
               <motion.li
-                key={item.kind === "series" ? `serie:${item.series.slug}` : `torneo:${item.event.slug}`}
+                key={torneoItemKey(item)}
                 initial={reduce ? false : { opacity: 0, y: 10 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-40px" }}
@@ -300,35 +274,6 @@ function SeriesRow({ series, flightCount }: { series: Series; flightCount: numbe
         </div>
       </Link>
     </>
-  );
-}
-
-// Telefono: riquadro dorato come quello dei tornei singoli, ma con due date
-// (inizio → fine) affiancate.
-function DateRangeTile({ start, end }: { start: string; end: string }) {
-  return (
-    <div className="flex shrink-0 items-center overflow-hidden rounded-xl border border-gold/20 bg-gold/[0.06]">
-      <TileDay date={start} />
-      <ArrowRight size={12} aria-label="fino a" className="shrink-0 text-gold/70" />
-      <TileDay date={end} />
-    </div>
-  );
-}
-
-function TileDay({ date }: { date: string }) {
-  const d = parseISO(date);
-  return (
-    <div className="flex w-12 flex-col items-center py-2">
-      <span className="text-[10px] font-semibold uppercase leading-none tracking-[0.12em] text-foreground/60">
-        {format(d, "EEE", { locale: it })}
-      </span>
-      <span className="tabular mt-1 font-display text-2xl font-semibold leading-none text-foreground">
-        {format(d, "d")}
-      </span>
-      <span className="mt-1 text-[10px] font-semibold uppercase leading-none tracking-[0.12em] text-gold-light">
-        {format(d, "MMM", { locale: it })}
-      </span>
-    </div>
   );
 }
 

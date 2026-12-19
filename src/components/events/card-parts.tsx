@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ChevronRight, Clock, Coins, Layers, Ticket, Timer } from "lucide-react";
+import { ArrowRight, ChevronRight, Clock, Coins, Layers, Ticket, Timer } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { format, parseISO } from "date-fns";
 import { it } from "date-fns/locale";
@@ -39,6 +39,35 @@ export function DateTile({ date, time, className }: { date: string; time?: strin
           {time}
         </span>
       ) : null}
+    </div>
+  );
+}
+
+// Riquadro dorato come DateTile, ma con due date (inizio → fine) affiancate:
+// è il segno che si tratta di un multi-day.
+export function DateRangeTile({ start, end }: { start: string; end: string }) {
+  return (
+    <div className="flex shrink-0 items-center overflow-hidden rounded-xl border border-gold/20 bg-gold/[0.06]">
+      <TileDay date={start} />
+      <ArrowRight size={12} aria-label="fino a" className="shrink-0 text-gold/70" />
+      <TileDay date={end} />
+    </div>
+  );
+}
+
+function TileDay({ date }: { date: string }) {
+  const d = parseISO(date);
+  return (
+    <div className="flex w-12 flex-col items-center py-2">
+      <span className="text-[10px] font-semibold uppercase leading-none tracking-[0.12em] text-foreground/60">
+        {format(d, "EEE", { locale: it })}
+      </span>
+      <span className="tabular mt-1 font-display text-2xl font-semibold leading-none text-foreground">
+        {format(d, "d")}
+      </span>
+      <span className="mt-1 text-[10px] font-semibold uppercase leading-none tracking-[0.12em] text-gold-light">
+        {format(d, "MMM", { locale: it })}
+      </span>
     </div>
   );
 }
@@ -97,22 +126,42 @@ export type StatItem = { label: string; value: string; gold?: boolean; icon?: Lu
 // Dati affiancati e separati da una riga sottile. Compaiono solo quelli
 // presenti: niente colonne con il trattino. "highlight": riga dorata a tutta
 // larghezza in fondo al blocco (es. il garantito, quando c'è).
-export function StatStrip({ items, highlight }: { items: StatItem[]; highlight?: { label: string; value: string } }) {
+// "dense": spazi più stretti e icone solo da tablet in su, per far stare tre
+// colonne anche nei telefoni più piccoli.
+export function StatStrip({
+  items,
+  highlight,
+  dense = false,
+}: {
+  items: StatItem[];
+  highlight?: { label: string; value: string };
+  dense?: boolean;
+}) {
   return (
     <div className="overflow-hidden rounded-xl border border-white/[0.07] bg-black/45">
       <div
         className="grid divide-x divide-white/[0.07]"
-        style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}
+        // "dense": ogni colonna è larga almeno quanto il suo contenuto (un buy-in
+        // corto lascia spazio a "20/25 min"), il resto si divide in parti uguali.
+        style={{ gridTemplateColumns: `repeat(${items.length}, ${dense ? "minmax(max-content, 1fr)" : "minmax(0, 1fr)"})` }}
       >
         {items.map((item) => (
-          <div key={item.label} className="flex min-w-0 flex-col gap-1 px-3 py-2.5">
-            <span className="flex items-center gap-1.5 text-[10px] font-medium uppercase leading-none tracking-[0.14em] text-muted">
-              {item.icon ? <item.icon size={11} className="shrink-0 text-gold/80" /> : null}
+          <div key={item.label} className={cn("flex min-w-0 flex-col gap-1 py-2.5", dense ? "px-2.5 sm:px-3" : "px-3")}>
+            <span
+              className={cn(
+                "flex items-center gap-1.5 text-[10px] font-medium uppercase leading-none text-muted",
+                dense ? "tracking-[0.1em] sm:tracking-[0.14em]" : "tracking-[0.14em]"
+              )}
+            >
+              {item.icon ? (
+                <item.icon size={11} className={cn("shrink-0 text-gold/80", dense && "hidden sm:block")} />
+              ) : null}
               <span className="truncate">{item.label}</span>
             </span>
             <span
               className={cn(
-                "tabular truncate text-[15px] font-semibold leading-tight",
+                "tabular truncate font-semibold leading-tight",
+                dense ? "text-sm sm:text-[15px]" : "text-[15px]",
                 item.gold ? "text-gold-light" : "text-foreground"
               )}
             >
