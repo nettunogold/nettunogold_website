@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { ArrowRight, Trophy } from "lucide-react";
+import { ArrowRight, BookOpen, Trophy } from "lucide-react";
 import type { Ranking } from "@/lib/schemas/ranking";
 import { formatDateIt } from "@/lib/utils";
+import { RANKING_RULES } from "@/lib/ranking-rules";
 
 const MEDALS: Record<number, string> = {
   1: "bg-gold-gradient text-[#17130a] shadow-[0_0_16px_rgba(201,162,39,0.5)]",
@@ -12,10 +13,13 @@ const MEDALS: Record<number, string> = {
 // Riquadro di una classifica: intestazione (titolo, in corso/conclusa, data
 // di aggiornamento) e tabella. "limit": mostra solo i primi N posti e, se ce
 // ne sono altri, in fondo «Mostra di più», che porta alla pagina della
-// classifica completa (/classifiche/<slug>).
+// classifica completa (/classifiche/<slug>). Se la classifica ha un
+// regolamento (src/lib/ranking-rules.ts), nell'intestazione c'è il pulsante
+// «Regolamento classifica».
 export function RankingCard({ ranking, limit }: { ranking: Ranking; limit?: number }) {
   const rows = limit ? ranking.standings.slice(0, limit) : ranking.standings;
   const hasMore = rows.length < ranking.standings.length;
+  const rulesHref = RANKING_RULES[ranking.slug];
 
   return (
     <section className="card-static overflow-hidden">
@@ -37,6 +41,16 @@ export function RankingCard({ ranking, limit }: { ranking: Ranking; limit?: numb
             {ranking.seriesActive ? "In corso" : "Conclusa"}
           </span>
           <span className="text-muted">Aggiornata al {formatDateIt(ranking.updatedAt)}</span>
+          {rulesHref ? (
+            <Link
+              href={rulesHref}
+              className="group flex w-full items-center justify-center gap-2 rounded-full border border-gold/40 bg-gold/10 px-4 py-2 text-sm font-semibold text-gold-light transition-colors hover:border-gold/70 hover:bg-gold/20 sm:ml-2 sm:w-auto"
+            >
+              <BookOpen size={15} className="shrink-0" />
+              Regolamento classifica
+              <ArrowRight size={14} className="shrink-0 transition-transform group-hover:translate-x-0.5" />
+            </Link>
+          ) : null}
         </div>
       </div>
 
