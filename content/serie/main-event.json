@@ -13,7 +13,8 @@
     }
   },
   "dettagli": {
-    "guaranteed": 100000
+    "guaranteed": 100000,
+    "firstPrize": 20000
   },
   "images": [
     "/eventi/evento_9.jpeg"
