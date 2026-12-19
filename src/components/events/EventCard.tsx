@@ -1,16 +1,16 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight, ArrowUpRight, Layers, Tag, Trophy } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Layers } from "lucide-react";
 import { format, parseISO } from "date-fns";
 import { it } from "date-fns/locale";
 import type { Event } from "@/lib/schemas/event";
 import type { Series } from "@/lib/schemas/series";
-import { formatNumberIt } from "@/lib/utils";
+import { cn, formatNumberIt } from "@/lib/utils";
 
 // Card dei prossimi tornei nella home: una per i tornei singoli (EventCard)
 // e una per i multi-day (SeriesCard), con la stessa struttura:
-// data → titolo → garantito in grande → dati in fondo. La locandina resta
-// sullo sfondo, sfumata, lontana dal testo.
+// riquadro della data + titolo → garantito → dati in fondo. La locandina
+// resta sullo sfondo, sfumata, lontana dal testo.
 //
 // Nota: la card non risolve da sola il titolo della serie (event.seriesSlug)
 // perché il layer dati non va importato qui. Se serve mostrare l'etichetta
@@ -25,44 +25,28 @@ export function EventCard({
   priority?: boolean;
   seriesTitle?: string;
 }) {
-  const d = parseISO(event.date);
+  const facts: Fact[] = [];
+  if (event.specialPrice != null) facts.push({ label: "Special price", short: "Special", value: formatNumberIt(event.specialPrice), gold: true });
+  facts.push({ label: "Buy-in", value: formatNumberIt(event.buyIn) });
+  facts.push({ label: "Stack", value: event.startingStack ? formatNumberIt(event.startingStack) : "—" });
+  facts.push({
+    label: "Livelli",
+    value: event.levelDurationMinutes ? String(event.levelDurationMinutes) : "—",
+    unit: event.levelDurationMinutes ? "min" : undefined,
+  });
 
   return (
     <CardShell href={`/eventi/${event.slug}`} poster={event.images[0]} title={event.title} priority={priority}>
-      <div className="flex items-center gap-3.5">
-        <BigDay>{format(d, "d")}</BigDay>
-        <DateLines
-          top={format(d, "LLLL", { locale: it })}
-          bottom={`${format(d, "EEEE", { locale: it })} · ore ${event.time}`}
-        />
+      <div className="flex items-center gap-4">
+        <DateBox date={event.date} time={event.time} />
+        <CardTitle eyebrow={seriesTitle ? `${seriesTitle}${event.phase ? ` · ${event.phase}` : ""}` : undefined}>
+          {event.title}
+        </CardTitle>
       </div>
 
-      <CardTitle eyebrow={seriesTitle ? `${seriesTitle}${event.phase ? ` · ${event.phase}` : ""}` : undefined}>
-        {event.title}
-      </CardTitle>
+      <Guaranteed label="Garantito" amount={event.guaranteed} firstPrize={event.firstPrize} />
 
-      <Guaranteed
-        label="Garantito"
-        amount={event.guaranteed}
-        firstPrize={event.firstPrize}
-        extra={
-          event.specialPrice != null ? (
-            <Chip icon={<Tag size={13} />}>
-              Special price <strong className="tabular font-semibold text-foreground">{formatNumberIt(event.specialPrice)}</strong>
-            </Chip>
-          ) : null
-        }
-      />
-
-      <dl className="mt-auto grid grid-cols-[repeat(3,minmax(max-content,1fr))] border-t border-white/10 pt-4">
-        <Fact label="Buy-in" value={formatNumberIt(event.buyIn)} />
-        <Fact label="Stack" value={event.startingStack ? formatNumberIt(event.startingStack) : "—"} />
-        <Fact
-          label="Livelli"
-          value={event.levelDurationMinutes ? String(event.levelDurationMinutes) : "—"}
-          unit={event.levelDurationMinutes ? "min" : undefined}
-        />
-      </dl>
+      <Facts facts={facts} />
     </CardShell>
   );
 }
@@ -76,29 +60,12 @@ export function SeriesCard({
   flightCount: number;
   priority?: boolean;
 }) {
-  const start = parseISO(series.startDate);
-  const end = parseISO(series.endDate);
-  const sameMonth = format(start, "yyyy-MM") === format(end, "yyyy-MM");
-
   return (
     <CardShell href={`/tornei/serie/${series.slug}`} poster={series.images[0]} title={series.title} priority={priority}>
-      <div className="flex items-center gap-3.5">
-        <div className="flex items-center gap-1.5 sm:gap-2">
-          <BigDay>{format(start, "d")}</BigDay>
-          <ArrowRight size={18} aria-label="fino a" className="shrink-0 text-gold/80" />
-          <BigDay>{format(end, "d")}</BigDay>
-        </div>
-        <DateLines
-          top={
-            sameMonth
-              ? format(start, "LLLL", { locale: it })
-              : `${format(start, "LLL", { locale: it })} → ${format(end, "LLL", { locale: it })}`
-          }
-          bottom={`${format(start, "EEE", { locale: it })} → ${format(end, "EEE", { locale: it })}`}
-        />
+      <div className="flex items-center gap-3 sm:gap-4">
+        <DateRangeBox start={series.startDate} end={series.endDate} />
+        <CardTitle eyebrow="Multi-day">{series.title}</CardTitle>
       </div>
-
-      <CardTitle eyebrow="Multi-day">{series.title}</CardTitle>
 
       <Guaranteed label="Garantito complessivo" amount={series.guaranteed} firstPrize={series.firstPrize} />
 
@@ -148,7 +115,7 @@ function CardShell({
           fill
           priority={priority}
           sizes="(max-width: 640px) 100vw, 40vw"
-          className="object-cover object-top opacity-[0.16] transition-[transform,opacity] sm:opacity-[0.22] duration-700 ease-out group-hover:scale-105 group-hover:opacity-35"
+          className="object-cover object-top opacity-[0.2] transition-[transform,opacity] duration-700 ease-out group-hover:scale-105 group-hover:opacity-40 sm:opacity-[0.28]"
         />
         {/* Da tablet in su: la parte bassa della locandina si spegne sotto
             ai dati (buy-in, stack, livelli). */}
@@ -162,19 +129,47 @@ function CardShell({
   );
 }
 
-function BigDay({ children }: { children: React.ReactNode }) {
+const boxClass =
+  "flex shrink-0 flex-col overflow-hidden rounded-2xl border border-gold/25 bg-black/60 text-center shadow-[0_10px_30px_-18px_rgba(0,0,0,0.9)] backdrop-blur-md";
+
+// Riquadro della data: giorno della settimana sopra, numero in grande, mese
+// sotto (in oro), come nella pagina Tornei; nei tornei singoli c'è anche
+// l'orario, su una fascia in fondo.
+function DateBox({ date, time }: { date: string; time: string }) {
   return (
-    <span className="tabular font-display text-[38px] font-semibold leading-none text-foreground sm:text-[44px]">
-      {children}
-    </span>
+    <div className={cn(boxClass, "w-[68px]")}>
+      <DayColumn date={date} className="w-full" />
+      <span className="tabular border-t border-white/10 bg-white/[0.04] py-1.5 text-xs font-semibold text-foreground/90">
+        {time}
+      </span>
+    </div>
   );
 }
 
-function DateLines({ top, bottom }: { top: string; bottom: string }) {
+// Lo stesso riquadro per i multi-day: inizio → fine affiancati.
+function DateRangeBox({ start, end }: { start: string; end: string }) {
   return (
-    <div className="flex min-w-0 flex-col gap-1 whitespace-nowrap">
-      <span className="text-xs font-semibold uppercase tracking-[0.16em] text-gold-light">{top}</span>
-      <span className="text-sm capitalize text-foreground/80">{bottom}</span>
+    <div className={cn(boxClass, "flex-row items-center")}>
+      <DayColumn date={start} className="w-[52px] sm:w-[60px]" />
+      <ArrowRight size={14} aria-label="fino a" className="shrink-0 text-gold/80" />
+      <DayColumn date={end} className="w-[52px] sm:w-[60px]" />
+    </div>
+  );
+}
+
+function DayColumn({ date, className }: { date: string; className?: string }) {
+  const d = parseISO(date);
+  return (
+    <div className={cn("flex flex-col items-center py-2.5", className)}>
+      <span className="text-[10px] font-semibold uppercase leading-none tracking-[0.16em] text-foreground/60">
+        {format(d, "EEE", { locale: it })}
+      </span>
+      <span className="tabular mt-1.5 font-display text-[32px] font-semibold leading-none text-foreground">
+        {format(d, "d")}
+      </span>
+      <span className="mt-1.5 text-[10px] font-bold uppercase leading-none tracking-[0.18em] text-gold-light">
+        {format(d, "MMM", { locale: it })}
+      </span>
     </div>
   );
 }
@@ -183,80 +178,88 @@ function DateLines({ top, bottom }: { top: string; bottom: string }) {
 // cui fa parte un torneo).
 function CardTitle({ eyebrow, children }: { eyebrow?: string; children: React.ReactNode }) {
   return (
-    <div className="flex min-w-0 flex-col gap-1.5">
+    <div className="flex min-w-0 flex-1 flex-col gap-1.5">
       {eyebrow ? (
         <span className="flex min-w-0 items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-gold-light">
           <Layers size={13} className="shrink-0" />
           <span className="truncate">{eyebrow}</span>
         </span>
       ) : null}
-      <h3 className="line-clamp-2 break-words font-display text-2xl font-semibold leading-tight text-foreground transition-colors duration-300 group-hover:text-gold-light sm:text-[28px]">
+      <h3 className="line-clamp-2 break-words font-display text-xl font-semibold leading-tight text-foreground transition-colors duration-300 group-hover:text-gold-light sm:text-2xl">
         {children}
       </h3>
     </div>
   );
 }
 
-function Chip({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) {
-  return (
-    <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.06] px-3 py-1.5 text-[13px] text-foreground/80 backdrop-blur">
-      <span className="text-gold-light">{icon}</span>
-      {children}
-    </span>
-  );
-}
-
-// Garantito in grande, con sotto il garantito al primo (e lo special price
-// nei tornei singoli). Se c'è solo il garantito al primo, diventa lui la
-// cifra grande. Se non c'è nessuno dei due, compaiono solo le eventuali
-// altre etichette.
-function Guaranteed({
-  label,
-  amount,
-  firstPrize,
-  extra,
-}: {
-  label: string;
-  amount: number | null;
-  firstPrize: number | null;
-  extra?: React.ReactNode;
-}) {
+// Garantito in grande, con accanto (più piccolo e in bianco) il garantito al
+// primo. Se c'è solo il garantito al primo, diventa lui la cifra grande.
+// Se non c'è nessuno dei due, il blocco non compare.
+function Guaranteed({ label, amount, firstPrize }: { label: string; amount: number | null; firstPrize: number | null }) {
   const main = amount ? { label, value: amount } : firstPrize ? { label: "Garantito al primo", value: firstPrize } : null;
-  const showFirst = Boolean(amount && firstPrize);
-  if (!main && !extra) return null;
+  if (!main) return null;
+  const side = amount && firstPrize ? firstPrize : null;
 
   return (
-    <div className="flex flex-col gap-3">
-      {main ? (
-        <div className="flex flex-col gap-1.5">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">{main.label}</span>
-          <span className="tabular bg-gradient-to-b from-[#fbe3a0] to-[#d9ab35] bg-clip-text font-display text-5xl font-bold leading-none text-transparent sm:text-[56px]">
-            {formatNumberIt(main.value)}
+    <div className="flex flex-col gap-1.5">
+      <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">{main.label}</span>
+      <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+        <span className="tabular bg-gradient-to-b from-[#fbe3a0] to-[#d9ab35] bg-clip-text font-display text-[40px] font-bold leading-none text-transparent sm:text-[44px]">
+          {formatNumberIt(main.value)}
+        </span>
+        {side ? (
+          <span className="tabular whitespace-nowrap text-lg font-semibold leading-none text-foreground">
+            {formatNumberIt(side)}
+            <span className="ml-1.5 text-sm font-medium text-foreground/60">al primo</span>
           </span>
-        </div>
-      ) : null}
-      {showFirst || extra ? (
-        <div className="flex flex-wrap gap-2">
-          {showFirst ? (
-            <Chip icon={<Trophy size={13} />}>
-              Al primo <strong className="tabular font-semibold text-foreground">{formatNumberIt(firstPrize!)}</strong>
-            </Chip>
-          ) : null}
-          {extra}
-        </div>
-      ) : null}
+        ) : null}
+      </div>
     </div>
   );
 }
 
-function Fact({ label, value, unit }: { label: string; value: string; unit?: string }) {
+type Fact = { label: string; short?: string; value: string; unit?: string; gold?: boolean };
+
+// Riga dei dati in fondo alla card (special price, buy-in, stack, livelli).
+// Con quattro dati, sui telefoni più stretti diventa una griglia 2×2.
+function Facts({ facts }: { facts: Fact[] }) {
   return (
-    <div className="flex flex-col gap-1 border-l border-white/10 px-3 first:border-l-0 first:pl-0 last:pr-0 sm:px-4">
-      <dt className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted">{label}</dt>
-      <dd className="tabular whitespace-nowrap text-base font-semibold text-foreground sm:text-lg">
-        {value}
-        {unit ? <span className="ml-1 text-xs font-medium text-foreground/60">{unit}</span> : null}
-      </dd>
-    </div>
+    <dl
+      className={cn(
+        "mt-auto grid justify-between gap-x-4 gap-y-3 border-t border-white/10 pt-4",
+        facts.length === 4
+          ? "grid-cols-2 min-[380px]:grid-cols-[repeat(4,auto)]"
+          : "grid-cols-[repeat(3,auto)]"
+      )}
+    >
+      {facts.map((fact) => (
+        <div key={fact.label} className="flex flex-col gap-1">
+          <dt
+            className={cn(
+              "whitespace-nowrap text-[10px] font-semibold uppercase tracking-[0.14em]",
+              fact.gold ? "text-gold-light/90" : "text-muted"
+            )}
+          >
+            {fact.short ? (
+              <>
+                <span className="lg:hidden">{fact.short}</span>
+                <span className="hidden lg:inline">{fact.label}</span>
+              </>
+            ) : (
+              fact.label
+            )}
+          </dt>
+          <dd
+            className={cn(
+              "tabular whitespace-nowrap text-base font-semibold lg:text-lg",
+              fact.gold ? "text-gold-light" : "text-foreground"
+            )}
+          >
+            {fact.value}
+            {fact.unit ? <span className="ml-1 text-xs font-medium text-foreground/60">{fact.unit}</span> : null}
+          </dd>
+        </div>
+      ))}
+    </dl>
   );
 }
