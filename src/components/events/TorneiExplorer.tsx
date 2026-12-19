@@ -4,8 +4,8 @@ import { useMemo } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, CalendarRange, ChevronRight, Clock, Layers } from "lucide-react";
-import { differenceInCalendarDays, format, parseISO } from "date-fns";
+import { ArrowRight, ChevronRight, Clock, Layers } from "lucide-react";
+import { format, parseISO } from "date-fns";
 import { it } from "date-fns/locale";
 import type { Event } from "@/lib/schemas/event";
 import type { Series } from "@/lib/schemas/series";
@@ -221,12 +221,10 @@ function TorneoRowWide({ event, seriesTitle }: { event: Event; seriesTitle?: str
 }
 
 // Riga di un multi-day: stessa forma dei tornei singoli, ma con la data di
-// inizio E quella di fine in grande (inizio → fine), l'etichetta "Multi-day",
-// la durata al posto dell'orario e solo il garantito complessivo tra i dati.
+// inizio E quella di fine in grande (inizio → fine), l'etichetta "Multi-day"
+// e solo il garantito complessivo tra i dati.
 function SeriesRow({ series, flightCount }: { series: Series; flightCount: number }) {
   const tag = `Multi-day${flightCount > 0 ? ` · ${flightCount} ${flightCount === 1 ? "tappa" : "tappe"}` : ""}`;
-  const days = differenceInCalendarDays(parseISO(series.endDate), parseISO(series.startDate)) + 1;
-  const duration = `${days} ${days === 1 ? "giorno" : "giorni"}`;
 
   return (
     <>
@@ -247,10 +245,6 @@ function SeriesRow({ series, flightCount }: { series: Series; flightCount: numbe
               <h3 className="line-clamp-2 font-display text-[17px] font-semibold leading-snug text-foreground transition-colors duration-300 group-hover:text-gold-light">
                 {series.title}
               </h3>
-              <span className="tabular flex items-center gap-1.5 text-sm text-foreground/70">
-                <CalendarRange size={13} className="text-gold/80" />
-                {duration}
-              </span>
             </div>
             <ChevronRight size={18} className="shrink-0 self-center text-muted" />
           </div>
@@ -292,10 +286,6 @@ function SeriesRow({ series, flightCount }: { series: Series; flightCount: numbe
             </span>
             <span className="line-clamp-2 font-display text-base font-semibold leading-snug md:truncate text-foreground transition-colors duration-300 group-hover:text-gold-light sm:text-lg">
               {series.title}
-            </span>
-            <span className="tabular flex items-center gap-1.5 text-sm text-foreground/70">
-              <CalendarRange size={13} className="text-gold/80" />
-              {duration}
             </span>
           </div>
 
