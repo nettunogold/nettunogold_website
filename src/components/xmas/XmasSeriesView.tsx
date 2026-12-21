@@ -276,13 +276,13 @@ export function XmasSeriesView({ official, side }: { official: XmasEntry[]; side
               className="absolute h-[120%] w-[120%] rounded-full bg-[radial-gradient(circle,rgba(160,200,255,0.32),transparent_65%)]"
             />
             <Image
-              src="/images/xmas-series/logo-xmas-series.jpg"
+              src="/images/xmas-series/logo-xmas-series.webp"
               alt="Logo Nettuno XMas Series"
-              width={428}
-              height={510}
+              width={720}
+              height={928}
               priority
-              sizes="(max-width: 640px) 240px, 340px"
-              className="xmas-logo-mask relative h-auto w-60 sm:w-72 lg:w-[22rem]"
+              sizes="(max-width: 640px) 208px, 320px"
+              className="relative h-auto w-52 drop-shadow-[0_0_48px_rgba(150,190,255,0.35)] sm:w-64 lg:w-80"
             />
           </Reveal>
 
@@ -371,12 +371,12 @@ export function XmasSeriesView({ official, side }: { official: XmasEntry[]; side
               <div className="grid items-center gap-6 p-5 sm:p-9 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-12 lg:p-12">
                 <div className="flex flex-col items-center gap-3">
                   <Image
-                    src="/images/xmas-series/orologio-tudor.jpg"
+                    src="/images/xmas-series/orologio-tudor.webp"
                     alt={leaderboard.prize}
-                    width={350}
-                    height={438}
-                    sizes="(max-width: 768px) 220px, 300px"
-                    className="xmas-soft-mask xmas-float h-auto w-[220px] sm:w-[260px] lg:w-[300px]"
+                    width={528}
+                    height={854}
+                    sizes="(max-width: 768px) 180px, 240px"
+                    className="xmas-float h-auto w-[180px] drop-shadow-[0_32px_40px_rgba(0,0,0,0.55)] sm:w-[210px] lg:w-[240px]"
                   />
                 </div>
                 <div className="flex flex-col gap-5">

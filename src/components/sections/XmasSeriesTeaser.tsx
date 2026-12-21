@@ -60,12 +60,12 @@ export function XmasSeriesTeaser({ officialCount, sideCount }: { officialCount: 
                   className="absolute h-[115%] w-[115%] rounded-full bg-[radial-gradient(circle,rgba(160,200,255,0.35),transparent_65%)]"
                 />
                 <Image
-                  src="/images/xmas-series/logo-xmas-series.jpg"
+                  src="/images/xmas-series/logo-xmas-series.webp"
                   alt="Logo Nettuno XMas Series"
-                  width={428}
-                  height={510}
-                  sizes="(max-width: 640px) 128px, 240px"
-                  className="xmas-logo-mask relative h-auto w-32 sm:w-48 lg:w-56"
+                  width={720}
+                  height={928}
+                  sizes="(max-width: 640px) 128px, 224px"
+                  className="relative h-auto w-32 drop-shadow-[0_0_36px_rgba(150,190,255,0.35)] sm:w-44 lg:w-52"
                 />
               </div>
 
@@ -136,12 +136,12 @@ export function XmasSeriesTeaser({ officialCount, sideCount }: { officialCount: 
                   className="absolute top-6 h-56 w-56 rounded-full bg-[radial-gradient(circle,rgba(201,162,39,0.28),transparent_65%)]"
                 />
                 <Image
-                  src="/images/xmas-series/orologio-tudor.jpg"
+                  src="/images/xmas-series/orologio-tudor.webp"
                   alt=""
-                  width={350}
-                  height={438}
-                  sizes="200px"
-                  className="xmas-soft-mask xmas-float relative h-auto w-[200px]"
+                  width={528}
+                  height={854}
+                  sizes="170px"
+                  className="xmas-float relative h-auto w-[170px] drop-shadow-[0_28px_36px_rgba(0,0,0,0.55)]"
                 />
                 <span className="relative text-center text-[11px] font-semibold uppercase tracking-[0.18em] text-gold-light">
                   In palio nella Leaderboard
