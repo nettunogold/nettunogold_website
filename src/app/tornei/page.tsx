@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { getUpcomingEvents } from "@/lib/data/events";
+import { getEvents, getUpcomingEvents } from "@/lib/data/events";
+import { countFlights } from "@/lib/tornei-lista";
 import { getActiveSeries, getAllSeries } from "@/lib/data/series";
 import { Container } from "@/components/ui/Container";
 import { TorneiExplorer } from "@/components/events/TorneiExplorer";
@@ -40,7 +41,12 @@ export default function TorneiPage() {
           <Reveal y={10}>
             <Eyebrow>Tornei in Programma</Eyebrow>
           </Reveal>
-          <TorneiExplorer events={upcomingEvents} series={activeSeries} seriesTitles={seriesTitles} />
+          <TorneiExplorer
+            events={upcomingEvents}
+            series={activeSeries}
+            seriesTitles={seriesTitles}
+            flightCounts={countFlights(getEvents())}
+          />
         </Container>
       </div>
     </>

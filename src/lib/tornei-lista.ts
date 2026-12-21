@@ -20,16 +20,31 @@ function compareItems(a: TorneoItem, b: TorneoItem): number {
   return 0;
 }
 
+// Quante giornate ha ogni multi-day, contando anche quelle già passate.
+export function countFlights(events: Event[]): Record<string, number> {
+  const counts: Record<string, number> = {};
+  for (const event of events) {
+    if (event.seriesSlug) counts[event.seriesSlug] = (counts[event.seriesSlug] ?? 0) + 1;
+  }
+  return counts;
+}
+
 // I flight di un multi-day in elenco non compaiono come voci a parte: si
-// vedono nella pagina del multi-day.
-export function buildTorneiList(events: Event[], series: Series[]): TorneoItem[] {
+// vedono nella pagina del multi-day. "flightCounts": il numero totale di
+// giornate per multi-day (da countFlights su tutti i tornei); senza, si
+// contano solo quelle presenti in "events".
+export function buildTorneiList(
+  events: Event[],
+  series: Series[],
+  flightCounts: Record<string, number> = countFlights(events)
+): TorneoItem[] {
   const listed = new Set(series.map((s) => s.slug));
   return [
     ...series.map((s) => ({
       kind: "series" as const,
       date: s.startDate,
       series: s,
-      flightCount: events.filter((event) => event.seriesSlug === s.slug).length,
+      flightCount: flightCounts[s.slug] ?? 0,
     })),
     ...events
       .filter((event) => !(event.seriesSlug && listed.has(event.seriesSlug)))

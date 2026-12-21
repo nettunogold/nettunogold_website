@@ -75,7 +75,7 @@ function TileDay({ date }: { date: string }) {
 // Locandina come sfondo appena accennato, sfumata verso il nero in basso.
 // Va dentro un contenitore "relative overflow-hidden"; il contenuto sopra
 // deve essere "relative".
-export function PosterBackdrop({ src }: { src: string }) {
+export function PosterBackdrop({ src, dim = false }: { src: string; dim?: boolean }) {
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0">
       <Image
@@ -83,40 +83,65 @@ export function PosterBackdrop({ src }: { src: string }) {
         alt=""
         fill
         sizes="100vw"
-        className="object-cover opacity-[0.22] transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+        className={cn(
+          "object-cover transition-transform duration-700 ease-out",
+          dim ? "opacity-[0.1] grayscale" : "opacity-[0.22] group-hover:scale-[1.03]"
+        )}
       />
       <div className="absolute inset-0 bg-gradient-to-b from-background/30 via-background/75 to-background" />
     </div>
   );
 }
 
-// Card di un flight nella pagina del multi-day.
-export function FlightCard({ flight }: { flight: Event }) {
+// Card di un flight nella pagina del multi-day. "past": giornata già
+// giocata, mostrata spenta (grigia e scura), con la scritta «Concluso» e
+// senza link.
+export function FlightCard({ flight, past = false }: { flight: Event; past?: boolean }) {
   const items: StatItem[] = [{ label: "Buy-in", value: flight.buyIn ? formatNumberIt(flight.buyIn) : "—", icon: Ticket }];
   if (flight.startingStack) items.push({ label: "Stack", value: formatNumberIt(flight.startingStack), icon: Layers });
   if (flight.levelDurationMinutes) items.push({ label: "Livelli", value: `${flight.levelDurationMinutes} min`, icon: Timer });
 
-  return (
-    <Link href={`/eventi/${flight.slug}`} className="card-soft group relative block overflow-hidden p-3.5 sm:p-4">
-      <PosterBackdrop src={flight.images[0]} />
-      <div className="relative flex flex-col gap-3.5">
+  const body = (
+    <>
+      <PosterBackdrop src={flight.images[0]} dim={past} />
+      <div className={cn("relative flex flex-col gap-3.5", past && "opacity-55 grayscale")}>
         <div className="flex items-center gap-3.5">
           <DateTile date={flight.date} time={flight.time} />
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             {flight.phase && (
               <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-gold-light/90">{flight.phase}</span>
             )}
-            <h3 className="line-clamp-2 font-display text-[17px] font-semibold leading-snug text-foreground transition-colors duration-300 group-hover:text-gold-light sm:text-lg">
+            <h3
+              className={cn(
+                "line-clamp-2 font-display text-[17px] font-semibold leading-snug text-foreground sm:text-lg",
+                !past && "transition-colors duration-300 group-hover:text-gold-light"
+              )}
+            >
               {flight.title}
             </h3>
           </div>
-          <ChevronRight size={18} className="shrink-0 text-muted transition-transform duration-300 group-hover:translate-x-0.5 group-hover:text-gold-light" />
+          {past ? (
+            <span className="shrink-0 rounded-full border border-white/15 bg-white/[0.06] px-2.5 py-1 text-[10px] font-semibold uppercase leading-none tracking-[0.12em] text-foreground/80">
+              Concluso
+            </span>
+          ) : (
+            <ChevronRight size={18} className="shrink-0 text-muted transition-transform duration-300 group-hover:translate-x-0.5 group-hover:text-gold-light" />
+          )}
         </div>
         <StatStrip
           items={items}
           highlight={flight.guaranteed ? { label: "Garantito", value: formatNumberIt(flight.guaranteed) } : undefined}
         />
       </div>
+    </>
+  );
+
+  if (past) {
+    return <div className="card-soft pointer-events-none relative block overflow-hidden p-3.5 sm:p-4">{body}</div>;
+  }
+  return (
+    <Link href={`/eventi/${flight.slug}`} className="card-soft group relative block overflow-hidden p-3.5 sm:p-4">
+      {body}
     </Link>
   );
 }

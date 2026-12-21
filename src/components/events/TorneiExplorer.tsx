@@ -23,15 +23,17 @@ export function TorneiExplorer({
   events,
   series = [],
   seriesTitles = {},
+  flightCounts,
 }: {
   events: Event[];
   series?: Series[];
   seriesTitles?: Record<string, string>;
+  flightCounts?: Record<string, number>;
 }) {
   const reduce = useReducedMotion();
 
   const groups = useMemo(() => {
-    const items = buildTorneiList(events, series);
+    const items = buildTorneiList(events, series, flightCounts);
 
     const map = new Map<string, TorneoItem[]>();
     for (const item of items) {
@@ -39,7 +41,7 @@ export function TorneiExplorer({
       map.set(key, [...(map.get(key) ?? []), item]);
     }
     return [...map.entries()];
-  }, [events, series]);
+  }, [events, series, flightCounts]);
 
   if (groups.length === 0) {
     return (

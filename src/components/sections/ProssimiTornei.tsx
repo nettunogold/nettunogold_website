@@ -1,7 +1,7 @@
 import { ArrowRight } from "lucide-react";
-import { getUpcomingEvents } from "@/lib/data/events";
+import { getEvents, getUpcomingEvents } from "@/lib/data/events";
 import { getActiveSeries, getAllSeries } from "@/lib/data/series";
-import { buildTorneiList, torneoItemKey } from "@/lib/tornei-lista";
+import { buildTorneiList, countFlights, torneoItemKey } from "@/lib/tornei-lista";
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Button } from "@/components/ui/Button";
@@ -15,7 +15,7 @@ const MAX_CARDS = 4;
 export function ProssimiTornei() {
   // Tornei singoli e multi-day insieme, nello stesso ordine della pagina
   // Tornei (i multi-day alla data di inizio).
-  const items = buildTorneiList(getUpcomingEvents(), getActiveSeries()).slice(0, MAX_CARDS);
+  const items = buildTorneiList(getUpcomingEvents(), getActiveSeries(), countFlights(getEvents())).slice(0, MAX_CARDS);
   const seriesTitles = Object.fromEntries(getAllSeries().map((series) => [series.slug, series.title]));
 
   return (

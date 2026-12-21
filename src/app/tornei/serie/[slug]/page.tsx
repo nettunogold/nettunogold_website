@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ArrowRight, CalendarRange } from "lucide-react";
 import { getAllSeries, getSeriesBySlug } from "@/lib/data/series";
 import { getEventsBySeriesSlug } from "@/lib/data/events";
+import { todayISO } from "@/lib/today";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Reveal } from "@/components/ui/Reveal";
@@ -51,6 +52,7 @@ export default async function SeriePage({
   if (!series) notFound();
 
   const flights = getEventsBySeriesSlug(series.slug);
+  const today = todayISO();
 
   // Tipo e date: su telefono sopra la locandina (date in forma breve, così
   // stanno sulla stessa riga), da computer sopra il titolo.
@@ -93,7 +95,7 @@ export default async function SeriePage({
         ) : (
           <div className="flex flex-col gap-3">
             {flights.map((flight) => (
-              <FlightCard key={flight.slug} flight={flight} />
+              <FlightCard key={flight.slug} flight={flight} past={flight.date < today} />
             ))}
           </div>
         )}
