@@ -1,0 +1,21 @@
+{
+  "torneo": {
+    "title": "Mid Week Side",
+    "day": "13",
+    "month": "01",
+    "year": "2027",
+    "time": "19:00"
+  },
+  "dettagli": {
+    "buyIn": 50,
+    "startingStack": 50000,
+    "guaranteed": 4000,
+    "firstPrize": 1200,
+    "levelDurationMinutes": 20,
+    "specialPrice": 40
+  },
+  "description": "Side event delle Nettuno XMas Series.\nSpecial price valido per i primi 2 livelli.\nBig stack 110 (stack 180.000) dal livello 8.\nTardiva 12 livelli.",
+  "images": [
+    "/eventi/xmas-mid-week-side-13-01.jpg"
+  ]
+}

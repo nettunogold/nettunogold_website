@@ -27,7 +27,7 @@ export function EventCard({
 }) {
   const facts: Fact[] = [];
   if (event.specialPrice != null) facts.push({ label: "Special price", short: "Special", value: formatNumberIt(event.specialPrice), gold: true });
-  facts.push({ label: "Buy-in", value: formatNumberIt(event.buyIn) });
+  facts.push({ label: "Buy-in", value: event.buyIn ? formatNumberIt(event.buyIn) : "—" });
   facts.push({ label: "Stack", value: event.startingStack ? formatNumberIt(event.startingStack) : "—" });
   facts.push({
     label: "Livelli",

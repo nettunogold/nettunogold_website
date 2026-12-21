@@ -1,0 +1,22 @@
+{
+  "torneo": {
+    "title": "Colossus Day 1A",
+    "day": "19",
+    "month": "12",
+    "year": "2026",
+    "time": "18:00"
+  },
+  "serie": {
+    "seriesSlug": "colossus-2026",
+    "phase": "Day 1A"
+  },
+  "dettagli": {
+    "buyIn": 100,
+    "startingStack": 300000,
+    "levelDurationMinutes": 30
+  },
+  "description": "Special price 100 per i primi due flight (Day 1A e Day 1B).\nLate registration 10 livelli.\nI Day 1 terminano al raggiungimento del 10% delle entries.",
+  "images": [
+    "/eventi/xmas-colossus-day-1a.jpg"
+  ]
+}

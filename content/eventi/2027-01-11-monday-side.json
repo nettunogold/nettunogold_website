@@ -1,0 +1,21 @@
+{
+  "torneo": {
+    "title": "Monday Side",
+    "day": "11",
+    "month": "01",
+    "year": "2027",
+    "time": "20:00"
+  },
+  "dettagli": {
+    "buyIn": 40,
+    "startingStack": 50000,
+    "guaranteed": 3000,
+    "firstPrize": 1000,
+    "levelDurationMinutes": 18,
+    "specialPrice": 30
+  },
+  "description": "Side event delle Nettuno XMas Series.\nSpecial price valido per il 1° livello.\nBig stack 90 (stack 180.000) dal livello 8.\nTardiva 13 livelli.",
+  "images": [
+    "/eventi/xmas-monday-side-11-01.jpg"
+  ]
+}

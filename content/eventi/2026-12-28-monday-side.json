@@ -1,0 +1,20 @@
+{
+  "torneo": {
+    "title": "Monday Side",
+    "day": "28",
+    "month": "12",
+    "year": "2026",
+    "time": "19:00"
+  },
+  "dettagli": {
+    "buyIn": 40,
+    "startingStack": 50000,
+    "guaranteed": 6000,
+    "firstPrize": 2000,
+    "levelDurationMinutes": 20
+  },
+  "description": "Side event delle Nettuno XMas Series.\nBig stack 100 (stack 180.000) dal livello 8.\nTardiva 13 livelli.",
+  "images": [
+    "/eventi/xmas-monday-side-28-12.jpg"
+  ]
+}

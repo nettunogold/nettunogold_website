@@ -92,7 +92,7 @@ export function PosterBackdrop({ src }: { src: string }) {
 
 // Card di un flight nella pagina del multi-day.
 export function FlightCard({ flight }: { flight: Event }) {
-  const items: StatItem[] = [{ label: "Buy-in", value: formatNumberIt(flight.buyIn), icon: Ticket }];
+  const items: StatItem[] = [{ label: "Buy-in", value: flight.buyIn ? formatNumberIt(flight.buyIn) : "—", icon: Ticket }];
   if (flight.startingStack) items.push({ label: "Stack", value: formatNumberIt(flight.startingStack), icon: Layers });
   if (flight.levelDurationMinutes) items.push({ label: "Livelli", value: `${flight.levelDurationMinutes} min`, icon: Timer });
 
@@ -164,7 +164,7 @@ export function StatStrip({ items, highlight }: { items: StatItem[]; highlight?:
 }
 
 export function eventStats(event: Event): StatItem[] {
-  const items: StatItem[] = [{ label: "Buy-in", value: formatNumberIt(event.buyIn) }];
+  const items: StatItem[] = [{ label: "Buy-in", value: event.buyIn ? formatNumberIt(event.buyIn) : "—" }];
   if (event.startingStack) items.push({ label: "Stack", value: formatNumberIt(event.startingStack) });
   if (event.guaranteed) items.push({ label: "Garantito", value: formatNumberIt(event.guaranteed), gold: true });
   return items;

@@ -182,7 +182,7 @@ function TorneoRowWide({ event, seriesTitle }: { event: Event; seriesTitle?: str
         </div>
 
         <div className="flex shrink-0 items-center gap-3 sm:gap-5">
-          <Stat label="Buy-in" value={event.buyIn} />
+          <Stat label="Buy-in" value={event.buyIn || null} />
           <Stat label="Garantito" value={event.guaranteed} gold />
           <span className="hidden lg:block">
             <Stat label="Stack" value={event.startingStack} />

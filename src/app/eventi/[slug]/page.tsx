@@ -48,7 +48,7 @@ export default async function EventoPage({
     ...(event.specialPrice != null
       ? [{ icon: Tag, label: "Special price", value: formatNumberIt(event.specialPrice), highlight: "soft" as const }]
       : []),
-    { icon: Coins, label: "Buy-in", value: formatNumberIt(event.buyIn), highlight: true },
+    { icon: Coins, label: "Buy-in", value: event.buyIn ? formatNumberIt(event.buyIn) : "—", highlight: true },
     ...(event.startingStack ? [{ icon: Layers, label: "Stack iniziale", value: formatNumberIt(event.startingStack) }] : []),
     { icon: Timer, label: "Durata livelli", value: event.levelDurationMinutes ? `${event.levelDurationMinutes} min` : "—" },
   ];

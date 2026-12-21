@@ -1,0 +1,21 @@
+{
+  "torneo": {
+    "title": "Colossus Final Day",
+    "day": "27",
+    "month": "12",
+    "year": "2026",
+    "time": "19:00"
+  },
+  "serie": {
+    "seriesSlug": "colossus-2026",
+    "phase": "Final Day"
+  },
+  "dettagli": {
+    "buyIn": 0,
+    "levelDurationMinutes": 30
+  },
+  "description": "Level start 35.000 / 70.000.\nTutti i players sono ITM.",
+  "images": [
+    "/eventi/xmas-colossus-final-day.jpg"
+  ]
+}

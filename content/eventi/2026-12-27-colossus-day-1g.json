@@ -1,0 +1,22 @@
+{
+  "torneo": {
+    "title": "Colossus Day 1G",
+    "day": "27",
+    "month": "12",
+    "year": "2026",
+    "time": "11:00"
+  },
+  "serie": {
+    "seriesSlug": "colossus-2026",
+    "phase": "Day 1G"
+  },
+  "dettagli": {
+    "buyIn": 130,
+    "startingStack": 300000,
+    "levelDurationMinutes": 20
+  },
+  "description": "Late registration 10 livelli.\nI Day 1 terminano al raggiungimento del 10% delle entries.",
+  "images": [
+    "/eventi/xmas-colossus-day-1g.jpg"
+  ]
+}

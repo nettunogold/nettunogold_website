@@ -1,0 +1,22 @@
+{
+  "torneo": {
+    "title": "Colossus Day 1F",
+    "day": "26",
+    "month": "12",
+    "year": "2026",
+    "time": "18:00"
+  },
+  "serie": {
+    "seriesSlug": "colossus-2026",
+    "phase": "Day 1F"
+  },
+  "dettagli": {
+    "buyIn": 130,
+    "startingStack": 300000,
+    "levelDurationMinutes": 30
+  },
+  "description": "Late registration 10 livelli.\nI Day 1 terminano al raggiungimento del 10% delle entries.",
+  "images": [
+    "/eventi/xmas-colossus-day-1f.jpg"
+  ]
+}
