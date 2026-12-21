@@ -12,6 +12,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/classifiche",
     "/classifiche/regolamento",
     "/classifiche/regolamento-xmas-series",
+    "/xmas-series",
     "/news",
     "/contatti",
   ].map((path) => ({

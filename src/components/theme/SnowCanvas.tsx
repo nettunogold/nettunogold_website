@@ -45,7 +45,8 @@ function makeSprite(radius: number, soft: boolean): HTMLCanvasElement {
 
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 
-export function SnowCanvas({ className }: { className?: string }) {
+// "density": moltiplicatore del numero di fiocchi (1 = pagina intera).
+export function SnowCanvas({ className, density = 1 }: { className?: string; density?: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -91,7 +92,7 @@ export function SnowCanvas({ className }: { className?: string }) {
       canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       // Circa un fiocco ogni 9.000 px² (tra 45 e 190).
-      const target = Math.max(45, Math.min(190, Math.round((width * height) / 9000)));
+      const target = Math.round(Math.max(45, Math.min(190, (width * height) / 9000)) * density);
       if (flakes.length > target) flakes = flakes.slice(0, target);
       while (flakes.length < target) flakes.push(newFlake(true));
     };
@@ -155,7 +156,7 @@ export function SnowCanvas({ className }: { className?: string }) {
       ro.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, []);
+  }, [density]);
 
   return <canvas ref={ref} aria-hidden="true" className={className} />;
 }

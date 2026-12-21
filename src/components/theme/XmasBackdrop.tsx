@@ -35,7 +35,7 @@ const STARS = (() => {
   });
 })();
 
-function Stars() {
+export function Stars() {
   return (
     <svg className="absolute inset-0 h-full w-full" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice">
       {STARS.map((s, i) => (

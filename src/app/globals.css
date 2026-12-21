@@ -585,3 +585,99 @@ html:not([data-age-ok]) body {
     animation: none;
   }
 }
+
+/* XMas Series: scritte «ghiaccio» (come i numeri delle locandine), logo
+   sfumato ai bordi, cornice luminosa dei riquadri in evidenza. */
+.text-ice {
+  background: linear-gradient(
+    110deg,
+    #9fb9e6 0%,
+    #e6efff 22%,
+    #ffffff 40%,
+    #bcd2f5 55%,
+    #f4f8ff 72%,
+    #8eaadb 100%
+  );
+  background-size: 200% auto;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 24px rgba(140, 180, 255, 0.28));
+}
+@media (min-width: 768px) {
+  .text-ice {
+    animation: var(--animate-shimmer);
+  }
+}
+.xmas-logo-mask {
+  /* Bordi sfumati su tutti e quattro i lati: la scritta in basso resta intera. */
+  -webkit-mask-image:
+    linear-gradient(to right, transparent 0, #000 16%, #000 84%, transparent 100%),
+    linear-gradient(to bottom, transparent 0, #000 9%, #000 93%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent 0, #000 16%, #000 84%, transparent 100%),
+    linear-gradient(to bottom, transparent 0, #000 9%, #000 93%, transparent 100%);
+  mask-composite: intersect;
+}
+.xmas-soft-mask {
+  -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 55%, transparent 100%);
+  mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 55%, transparent 100%);
+}
+/* Bordo sfumato ghiaccio → oro (1px), disegnato con una maschera. */
+.xmas-frame {
+  position: relative;
+}
+.xmas-frame::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    135deg,
+    rgba(200, 220, 255, 0.55),
+    rgba(120, 160, 230, 0.12) 35%,
+    rgba(201, 162, 39, 0.1) 65%,
+    rgba(240, 199, 94, 0.55)
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 1;
+}
+/* Riquadri delle sezioni XMas: vetro ghiacciato; sul telefono senza
+   sfocatura dello sfondo (più leggero), ma più coprenti. */
+.xmas-glass {
+  background: linear-gradient(180deg, rgba(24, 44, 86, 0.78), rgba(8, 16, 36, 0.86));
+}
+@media (min-width: 768px) {
+  .xmas-glass {
+    background: linear-gradient(180deg, rgba(24, 44, 86, 0.5), rgba(8, 16, 36, 0.62));
+    backdrop-filter: blur(12px) saturate(125%);
+    -webkit-backdrop-filter: blur(12px) saturate(125%);
+  }
+}
+@keyframes xmas-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+@media (min-width: 768px) {
+  .xmas-float {
+    animation: xmas-float 7s ease-in-out infinite;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .text-ice,
+  .xmas-float {
+    animation: none;
+  }
+}
