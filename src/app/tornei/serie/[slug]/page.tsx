@@ -4,6 +4,8 @@ import { ArrowRight, CalendarRange } from "lucide-react";
 import { getAllSeries, getSeriesBySlug } from "@/lib/data/series";
 import { getEventsBySeriesSlug } from "@/lib/data/events";
 import { todayISO } from "@/lib/today";
+import { themeForRange } from "@/lib/temi";
+import { XmasBadge } from "@/components/theme/XmasBackdrop";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Reveal } from "@/components/ui/Reveal";
@@ -53,11 +55,13 @@ export default async function SeriePage({
 
   const flights = getEventsBySeriesSlug(series.slug);
   const today = todayISO();
+  const theme = themeForRange(series.startDate, series.endDate);
 
   // Tipo e date: su telefono sopra la locandina (date in forma breve, così
   // stanno sulla stessa riga), da computer sopra il titolo.
   const kicker = (short: boolean) => (
     <div className="flex flex-wrap gap-2">
+      {theme === "xmas" ? <XmasBadge /> : null}
       <Badge>Multi-day</Badge>
       <span className="glass inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-medium text-foreground/90">
         <CalendarRange size={15} className="text-gold" />
@@ -76,6 +80,7 @@ export default async function SeriePage({
       aboveImage={kicker(true)}
       images={series.images}
       imageAlt={`Locandina ${series.title}`}
+      theme={theme}
     >
       <DetailTitle kicker={<div className="hidden lg:block">{kicker(false)}</div>}>
         {series.title}

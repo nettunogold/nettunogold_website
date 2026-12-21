@@ -6,6 +6,8 @@ import { Container } from "@/components/ui/Container";
 import { Aurora } from "@/components/ui/Aurora";
 import { Reveal } from "@/components/ui/Reveal";
 import { cn, formatNumberIt } from "@/lib/utils";
+import { XmasBackdrop } from "@/components/theme/XmasBackdrop";
+import type { PageTheme } from "@/lib/temi";
 
 // Struttura comune delle schede torneo e multi-day: locandine a sinistra
 // (fisse durante lo scroll su desktop), informazioni a destra.
@@ -16,6 +18,7 @@ export function DetailShell({
   imageAlt,
   backOnMobile = true,
   aboveImage,
+  theme,
   children,
 }: {
   backHref: string;
@@ -28,11 +31,21 @@ export function DetailShell({
   // Contenuto mostrato sopra la locandina solo quando la pagina è su una
   // colonna (telefono e tablet).
   aboveImage?: React.ReactNode;
+  // Tema stagionale (src/lib/temi.ts): "xmas" = cielo notturno con neve.
+  theme?: PageTheme;
   children: React.ReactNode;
 }) {
+  const xmas = theme === "xmas";
   return (
-    <div className="relative -mt-[var(--header-h)] pt-[calc(var(--header-h)+2rem)] pb-16 md:pb-24">
-      <Aurora intensity={0.6} grid={false} className="h-[40rem]" />
+    <div
+      className={cn(
+        "relative -mt-[var(--header-h)]",
+        xmas
+          ? "theme-xmas pt-[calc(var(--header-h)+3.25rem)] pb-36 sm:pb-48 lg:pb-56"
+          : "pt-[calc(var(--header-h)+2rem)] pb-16 md:pb-24"
+      )}
+    >
+      {xmas ? <XmasBackdrop /> : <Aurora intensity={0.6} grid={false} className="h-[40rem]" />}
       <Container className="relative flex flex-col gap-8">
         <Link
           href={backHref}

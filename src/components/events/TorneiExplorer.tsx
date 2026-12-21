@@ -11,6 +11,7 @@ import type { Event } from "@/lib/schemas/event";
 import type { Series } from "@/lib/schemas/series";
 import { cn, formatNumberIt } from "@/lib/utils";
 import { DateRangeTile, EventSummary, PosterBackdrop, StatStrip } from "@/components/events/card-parts";
+import { PosterTint } from "@/components/events/PosterTint";
 import { buildTorneiList, torneoItemKey, type TorneoItem } from "@/lib/tornei-lista";
 
 const ease = [0.2, 0.8, 0.2, 1] as const;
@@ -125,6 +126,7 @@ function TorneoRow({ event, seriesTitle }: { event: Event; seriesTitle?: string 
       {/* Telefono: data in evidenza, titolo leggibile e dati su una striscia. */}
       <Link href={`/eventi/${event.slug}`} className="card-soft group relative block overflow-hidden p-3.5 md:hidden">
         <PosterBackdrop src={event.images[0]} />
+        <PosterTint src={event.images[0]} />
         <div className="relative">
           <EventSummary
             event={event}
@@ -144,8 +146,9 @@ function TorneoRowWide({ event, seriesTitle }: { event: Event; seriesTitle?: str
   return (
     <Link
       href={`/eventi/${event.slug}`}
-      className="card-soft group hidden items-stretch gap-5 overflow-hidden p-3 md:flex"
+      className="card-soft group isolate hidden items-stretch gap-5 overflow-hidden p-3 md:flex"
     >
+      <PosterTint src={event.images[0]} className="-z-10" />
       {/* Locandina */}
       <div className="relative w-16 shrink-0 overflow-hidden rounded-xl bg-white/[0.03] sm:w-20">
         <Image
@@ -210,6 +213,7 @@ function SeriesRow({ series, flightCount }: { series: Series; flightCount: numbe
         className="card-soft group relative block overflow-hidden p-3.5 md:hidden"
       >
         <PosterBackdrop src={series.images[0]} />
+        <PosterTint src={series.images[0]} />
         <div className="relative flex flex-col gap-3.5">
           <div className="flex items-center gap-3.5">
             <DateRangeTile start={series.startDate} end={series.endDate} />
@@ -233,8 +237,9 @@ function SeriesRow({ series, flightCount }: { series: Series; flightCount: numbe
       {/* Computer e tablet */}
       <Link
         href={`/tornei/serie/${series.slug}`}
-        className="card-soft group hidden items-stretch gap-5 overflow-hidden p-3 md:flex"
+        className="card-soft group isolate hidden items-stretch gap-5 overflow-hidden p-3 md:flex"
       >
+        <PosterTint src={series.images[0]} className="-z-10" />
         <div className="relative w-16 shrink-0 overflow-hidden rounded-xl bg-white/[0.03] sm:w-20">
           <Image
             src={series.images[0]}

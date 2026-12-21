@@ -5,6 +5,8 @@ import type { LucideIcon } from "lucide-react";
 import { getEventBySlug, getEvents } from "@/lib/data/events";
 import { Button } from "@/components/ui/Button";
 import { Reveal } from "@/components/ui/Reveal";
+import { XmasBadge } from "@/components/theme/XmasBackdrop";
+import { themeForDate } from "@/lib/temi";
 import { DetailShell, DetailTitle, StatRow, StatTile, GuaranteedPanel, DescriptionCard } from "@/components/events/Detail";
 import { cn, formatDateIt, formatNumberIt } from "@/lib/utils";
 
@@ -42,6 +44,7 @@ export default async function EventoPage({
   const { slug } = await params;
   const event = getEventBySlug(slug);
   if (!event) notFound();
+  const theme = themeForDate(event.date);
 
   // Con quattro dati la griglia diventa 2×2 (special price e buy-in in alto).
   const stats: { icon: LucideIcon; label: string; value: string; highlight?: boolean | "soft" }[] = [
@@ -54,10 +57,17 @@ export default async function EventoPage({
   ];
 
   return (
-    <DetailShell backHref="/tornei" backLabel="Torna al calendario" images={event.images} imageAlt={`Locandina ${event.title}`}>
+    <DetailShell
+      backHref="/tornei"
+      backLabel="Torna al calendario"
+      images={event.images}
+      imageAlt={`Locandina ${event.title}`}
+      theme={theme}
+    >
       <DetailTitle
         kicker={
           <div className="flex flex-wrap gap-2">
+            {theme === "xmas" ? <XmasBadge /> : null}
             <span className="glass inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium text-foreground/90">
               <CalendarDays size={15} className="text-gold" />
               {formatDateIt(event.date)}
