@@ -94,7 +94,7 @@ export function XmasSeriesTeaser({ officialCount, sideCount }: { officialCount: 
                   la tua fedeltà e una classifica con in palio un {classifica.prize}.
                 </p>
 
-                <ul className="grid w-full gap-2 sm:grid-cols-3 sm:gap-3">
+                <ul className="hidden w-full gap-3 sm:grid sm:grid-cols-3">
                   {tiles.map((tile) => (
                     <li
                       key={tile.label}

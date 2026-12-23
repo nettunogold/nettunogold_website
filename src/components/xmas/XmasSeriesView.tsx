@@ -251,18 +251,6 @@ const POSTERS = [
 
 export function XmasSeriesView({ official, side }: { official: XmasEntry[]; side: XmasEntry[] }) {
   const { classifica, promo } = XMAS_FACTS;
-  const nav = [
-    { href: "#programma", label: "Programma" },
-    { href: "#promo-series", label: "Promo Series" },
-    { href: "#classifica", label: "Classifica" },
-    { href: "#locandine", label: "Locandine" },
-  ];
-  const keyFacts = [
-    { value: String(official.length), label: "eventi ufficiali" },
-    ...(side.length > 0 ? [{ value: String(side.length), label: "side event" }] : []),
-    { value: String(classifica.winners), label: "vincitore della classifica" },
-  ];
-
   return (
     <div className="theme-xmas relative -mt-[var(--header-h)] pb-36 pt-[calc(var(--header-h)+3.25rem)] sm:pb-48 lg:pb-56">
       <XmasBackdrop />
@@ -304,31 +292,8 @@ export function XmasSeriesView({ official, side }: { official: XmasEntry[]; side
               {official.length} eventi ufficiali{side.length > 0 ? ` e ${side.length} side event` : ""}, la Promo Series e una
               classifica con in palio un {classifica.prize}: a Natale, Nettuno Gold premia la tua fedeltà.
             </p>
-            <nav aria-label="Sezioni della pagina" className="flex flex-wrap justify-center gap-2 lg:justify-start">
-              {nav.map((item) => (
-                <a
-                  key={item.href}
-                  href={item.href}
-                  className="rounded-full border border-[#a9c4ff]/25 bg-[#a9c4ff]/[0.08] px-4 py-2 text-sm font-semibold text-[#e3ecff] transition-colors hover:border-[#a9c4ff]/55 hover:bg-[#a9c4ff]/15"
-                >
-                  {item.label}
-                </a>
-              ))}
-            </nav>
           </Reveal>
         </section>
-
-        {/* Numeri */}
-        <Reveal>
-          <div className={cn("grid gap-3 sm:gap-5", keyFacts.length === 3 ? "grid-cols-3" : "grid-cols-2")}>
-            {keyFacts.map((fact) => (
-              <div key={fact.label} className="xmas-glass xmas-frame flex flex-col items-center gap-2 rounded-3xl px-2 py-5 text-center sm:py-7">
-                <span className="text-ice tabular font-display text-4xl font-extrabold leading-none sm:text-6xl">{fact.value}</span>
-                <span className="text-xs leading-snug text-[#d3deef]/80 sm:text-sm">{fact.label}</span>
-              </div>
-            ))}
-          </div>
-        </Reveal>
 
         {/* Programma */}
         <section className="flex flex-col gap-8">
