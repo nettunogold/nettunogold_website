@@ -46,7 +46,7 @@ export function Stars() {
           r={s.r}
           fill="#eaf1ff"
           opacity={s.o}
-          className={s.twinkle ? "xmas-twinkle" : undefined}
+          className={s.twinkle ? "xmas-twinkle" : "xmas-star-still"}
           style={s.twinkle ? { animationDelay: `-${s.delay}s` } : undefined}
         />
       ))}

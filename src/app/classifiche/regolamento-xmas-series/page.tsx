@@ -23,14 +23,14 @@ import { Button } from "@/components/ui/Button";
 import { XMAS_RANKING_SLUG } from "@/lib/ranking-rules";
 import { cn } from "@/lib/utils";
 
-// Regolamento della classifica generale (Leaderboard) delle Nettuno XMas
+// Regolamento della classifica generale delle Nettuno XMas
 // Series. Il pulsante «Regolamento classifica» porta qui dalla classifica
 // (vedi src/lib/ranking-rules.ts).
 
 export const metadata: Metadata = {
   title: "Regolamento classifica Nettuno XMas Series",
   description:
-    "Regolamento della Leaderboard delle Nettuno XMas Series: 9 eventi, migliori 7 risultati, punti a tutti i giocatori in base a piazzamento ed entries. Al vincitore un Tudor Black Bay GMT.",
+    "Regolamento della classifica delle Nettuno XMas Series: 9 eventi, migliori 7 risultati, punti a tutti i giocatori in base a piazzamento ed entries. Al vincitore un Tudor Black Bay GMT.",
 };
 
 const KEY_FACTS: { icon: LucideIcon; value: string; label: string }[] = [
@@ -67,8 +67,8 @@ const RULES: { icon: LucideIcon; title: string; text: string }[] = [
   },
   {
     icon: Percent,
-    title: "1% alla Leaderboard",
-    text: "L'1% del montepremi di ogni evento ufficiale è trattenuto e destinato alla Leaderboard.",
+    title: "1% alla classifica",
+    text: "L'1% del montepremi di ogni evento ufficiale è trattenuto e destinato alla classifica.",
   },
   {
     icon: Ban,
@@ -114,7 +114,7 @@ export default function RegolamentoXmasPage() {
   return (
     <>
       <PageHero
-        eyebrow="Nettuno XMas Series · Leaderboard"
+        eyebrow="Nettuno XMas Series · Classifica"
         title="Regolamento classifica"
         subtitle="Dal 18 dicembre al 24 gennaio le XMas Series hanno una classifica generale: 9 eventi, 1 vincitore."
       />
@@ -161,7 +161,7 @@ export default function RegolamentoXmasPage() {
                       Tudor Black Bay GMT
                     </h2>
                     <p className="text-base text-foreground/75">
-                      Al primo classificato della Leaderboard un orologio Tudor Black Bay GMT, del valore di
+                      Al vincitore della classifica generale un orologio Tudor Black Bay GMT, del valore di
                       listino di <strong className="tabular font-semibold text-gold-light">4.900</strong>.
                     </p>
                     <div className="flex flex-wrap gap-2 pt-1">
@@ -176,7 +176,7 @@ export default function RegolamentoXmasPage() {
                   <div className="relative h-72 md:h-full md:min-h-[380px]">
                     <Image
                       src="/images/xmas-series-leaderboard.jpg"
-                      alt="Locandina della Leaderboard Nettuno XMas Series con il Tudor Black Bay GMT"
+                      alt="Locandina della classifica Nettuno XMas Series con il Tudor Black Bay GMT"
                       fill
                       sizes="(max-width: 768px) 100vw, 320px"
                       className="object-cover object-[center_45%]"

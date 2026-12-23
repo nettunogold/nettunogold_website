@@ -15,12 +15,12 @@ export const XMAS_RULES_HREF = "/classifiche/regolamento-xmas-series";
 export const XMAS_FACTS = {
   gtdOverall: 400000,
   dates: "Dal 18 dicembre al 24 gennaio",
-  leaderboard: {
+  classifica: {
     prize: "Tudor Black Bay GMT",
     listPrice: 4900,
     events: 9,
     winners: 1,
-    share: "L'1% del montepremi di ogni evento ufficiale sarà destinato alla Leaderboard.",
+    share: "L'1% del montepremi di ogni evento ufficiale sarà destinato alla classifica.",
   },
   promo: {
     title: "A Natale, Nettuno Gold premia la tua fedeltà",

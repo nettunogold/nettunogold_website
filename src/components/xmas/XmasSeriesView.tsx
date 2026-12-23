@@ -31,7 +31,7 @@ import {
 } from "@/lib/xmas-series";
 
 // Pagina della Nettuno XMas Series: tutto quello che c'è sulle locandine
-// (400.000 GTD overall, programma, Leaderboard, Promo Series, braccialetto),
+// (400.000 GTD overall, programma, Promo Series, braccialetto, classifica),
 // in forma di pagina. Il programma arriva dai tornei caricati sul sito.
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -244,23 +244,23 @@ const POINTS_PREVIEW = [
 
 const POSTERS = [
   { src: "/images/xmas-series/locandina-400000-gtd.jpg", alt: "Locandina 400.000 GTD overall", w: 1672, h: 941, wide: true },
-  { src: "/images/xmas-series-leaderboard.jpg", alt: "Locandina Leaderboard con il Tudor Black Bay GMT", w: 941, h: 1672 },
-  { src: "/images/xmas-series/locandina-punteggi.jpg", alt: "Locandina attribuzione punteggi della Leaderboard", w: 1254, h: 1254 },
   { src: "/images/xmas-series/locandina-promo-series.jpg", alt: "Locandina Promo Series", w: 1254, h: 1254 },
+  { src: "/images/xmas-series-leaderboard.jpg", alt: "Locandina della classifica con il Tudor Black Bay GMT", w: 941, h: 1672 },
+  { src: "/images/xmas-series/locandina-punteggi.jpg", alt: "Locandina attribuzione punteggi della classifica", w: 1254, h: 1254 },
 ];
 
 export function XmasSeriesView({ official, side }: { official: XmasEntry[]; side: XmasEntry[] }) {
-  const { leaderboard, promo } = XMAS_FACTS;
+  const { classifica, promo } = XMAS_FACTS;
   const nav = [
     { href: "#programma", label: "Programma" },
-    { href: "#leaderboard", label: "Leaderboard" },
     { href: "#promo-series", label: "Promo Series" },
+    { href: "#classifica", label: "Classifica" },
     { href: "#locandine", label: "Locandine" },
   ];
   const keyFacts = [
     { value: String(official.length), label: "eventi ufficiali" },
     ...(side.length > 0 ? [{ value: String(side.length), label: "side event" }] : []),
-    { value: String(leaderboard.winners), label: "vincitore della Leaderboard" },
+    { value: String(classifica.winners), label: "vincitore della classifica" },
   ];
 
   return (
@@ -290,8 +290,9 @@ export function XmasSeriesView({ official, side }: { official: XmasEntry[]; side
             <span className="inline-flex items-center gap-2 rounded-full border border-gold/30 bg-gold/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-gold-light">
               <CalendarDays size={14} /> {XMAS_FACTS.dates}
             </span>
-            <h1 className="font-display text-4xl font-bold leading-[1.05] tracking-tight text-heading-gradient sm:text-5xl">
-              Nettuno XMas Series
+            <h1 className="flex flex-col items-center font-brand font-bold uppercase leading-[1.02] lg:items-start">
+              <span className="text-silver-ice -mr-[0.32em] block text-[1.4rem] tracking-[0.32em] lg:mr-0 min-[380px]:text-2xl sm:text-3xl">Nettuno</span>
+              <span className="text-silver-ice block text-[2.2rem] tracking-[0.04em] min-[380px]:text-[2.5rem] sm:text-6xl lg:text-[4.25rem]">XMas Series</span>
             </h1>
             <div className="flex flex-col items-center gap-1 lg:items-start">
               <span className="text-ice tabular font-display text-[3.6rem] font-extrabold leading-[0.95] tracking-tight min-[380px]:text-7xl sm:text-8xl lg:text-[7.5rem]">
@@ -300,8 +301,8 @@ export function XmasSeriesView({ official, side }: { official: XmasEntry[]; side
               <span className="font-display text-xl font-bold uppercase tracking-[0.32em] text-[#dbe7ff] sm:text-3xl">GTD overall</span>
             </div>
             <p className="max-w-xl text-base leading-relaxed text-[#d3deef]/85 sm:text-lg">
-              {official.length} eventi ufficiali{side.length > 0 ? ` e ${side.length} side event` : ""}, una Leaderboard con in palio
-              un {leaderboard.prize} e la Promo Series: a Natale, Nettuno Gold premia la tua fedeltà.
+              {official.length} eventi ufficiali{side.length > 0 ? ` e ${side.length} side event` : ""}, la Promo Series e una
+              classifica con in palio un {classifica.prize}: a Natale, Nettuno Gold premia la tua fedeltà.
             </p>
             <nav aria-label="Sezioni della pagina" className="flex flex-wrap justify-center gap-2 lg:justify-start">
               {nav.map((item) => (
@@ -336,7 +337,7 @@ export function XmasSeriesView({ official, side }: { official: XmasEntry[]; side
             eyebrow="Programma"
             icon={CalendarDays}
             title="Gli eventi ufficiali"
-            text={`${official.length} eventi, ${XMAS_FACTS.dates.toLowerCase()}. Tutti valgono per la Leaderboard.`}
+            text={`${official.length} eventi, ${XMAS_FACTS.dates.toLowerCase()}. Tutti valgono per la classifica.`}
           />
           <ol className="relative flex flex-col gap-3 before:absolute before:bottom-6 before:left-[21px] before:top-6 before:w-px before:bg-gradient-to-b before:from-[#bcd3ff]/50 before:via-[#bcd3ff]/20 before:to-gold/40 sm:gap-4 sm:before:left-[27px]">
             {official.map((entry) => (
@@ -348,7 +349,7 @@ export function XmasSeriesView({ official, side }: { official: XmasEntry[]; side
             <div className="flex flex-col gap-4 pt-4">
               <Reveal className="flex flex-col gap-1">
                 <h3 className="font-display text-2xl font-bold tracking-tight text-foreground">Side event</h3>
-                <p className="text-sm text-[#c6d3ea]/75">Non valgono per la classifica generale della Leaderboard.</p>
+                <p className="text-sm text-[#c6d3ea]/75">Non valgono per la classifica generale.</p>
               </Reveal>
               <ul className="grid gap-3 md:grid-cols-2">
                 {side.map((entry) => (
@@ -359,9 +360,50 @@ export function XmasSeriesView({ official, side }: { official: XmasEntry[]; side
           ) : null}
         </section>
 
-        {/* Leaderboard */}
+        {/* Promo Series e braccialetto */}
+        <section className="grid gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-6">
+          <div className="flex flex-col gap-6">
+            <SectionTitle id="promo-series" eyebrow="Promo Series" icon={Gift} title={promo.title} />
+            <Reveal className="grid gap-3 sm:grid-cols-2 sm:gap-4">
+              {promo.tiers.map((tier) => (
+                <div key={tier.play} className="xmas-glass xmas-frame flex items-center gap-5 rounded-3xl p-5 sm:p-7">
+                  <span className="text-gold-shine tabular font-display text-7xl font-extrabold leading-none sm:text-8xl">{tier.free}</span>
+                  <span className="flex flex-col gap-1">
+                    <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#dbe7ff]">Giochi {tier.play} eventi</span>
+                    <span className="font-display text-xl font-bold leading-tight text-foreground sm:text-2xl">
+                      {tier.free === 1 ? "evento" : "eventi"} in omaggio
+                    </span>
+                  </span>
+                </div>
+              ))}
+              <p className="text-sm text-[#c6d3ea]/75 sm:col-span-2">{XMAS_FACTS.dates}.</p>
+            </Reveal>
+          </div>
+
+          <Reveal delay={0.1} className="flex">
+            <div className="xmas-glass xmas-frame flex w-full flex-col items-center justify-center gap-4 rounded-[2rem] p-6 text-center sm:p-8">
+              <Image
+                src="/images/xmas-series/braccialetto.jpg"
+                alt="Braccialetto Nettuno XMas Series 2026/2027, 1° classificato"
+                width={460}
+                height={262}
+                sizes="(max-width: 640px) 280px, 340px"
+                className="xmas-soft-mask h-auto w-[280px] sm:w-[340px]"
+              />
+              <div className="flex flex-col gap-1.5">
+                <span className="text-xs font-semibold uppercase tracking-[0.2em] text-gold-light">Il braccialetto</span>
+                <h3 className="font-display text-2xl font-bold text-foreground">1° classificato</h3>
+                <p className="text-sm leading-relaxed text-[#d3deef]/80">
+                  Nettuno XMas Series 2026/2027: il braccialetto per il vincitore di ogni evento ufficiale.
+                </p>
+              </div>
+            </div>
+          </Reveal>
+        </section>
+
+        {/* Classifica */}
         <section className="flex flex-col gap-8">
-          <SectionTitle id="leaderboard" eyebrow="Leaderboard" icon={Trophy} title={`${leaderboard.events} eventi · ${leaderboard.winners} vincitore`} />
+          <SectionTitle id="classifica" eyebrow="Classifica" icon={Trophy} title={`${classifica.events} eventi · ${classifica.winners} vincitore`} />
           <Reveal>
             <div className="xmas-glass xmas-frame relative isolate overflow-hidden rounded-[2rem]">
               <div
@@ -372,7 +414,7 @@ export function XmasSeriesView({ official, side }: { official: XmasEntry[]; side
                 <div className="flex flex-col items-center gap-3">
                   <Image
                     src="/images/xmas-series/orologio-tudor.webp"
-                    alt={leaderboard.prize}
+                    alt={classifica.prize}
                     width={528}
                     height={854}
                     sizes="(max-width: 768px) 180px, 240px"
@@ -382,15 +424,15 @@ export function XmasSeriesView({ official, side }: { official: XmasEntry[]; side
                 <div className="flex flex-col gap-5">
                   <div className="flex flex-col gap-2">
                     <span className="text-xs font-semibold uppercase tracking-[0.2em] text-gold-light">Premio al vincitore</span>
-                    <h3 className="font-display text-3xl font-bold leading-tight text-foreground sm:text-4xl">{leaderboard.prize}</h3>
+                    <h3 className="font-display text-3xl font-bold leading-tight text-foreground sm:text-4xl">{classifica.prize}</h3>
                     <p className="text-base text-[#d3deef]/85">
-                      Valore di listino <strong className="tabular font-semibold text-gold-light">{formatNumberIt(leaderboard.listPrice)}</strong>
+                      Valore di listino <strong className="tabular font-semibold text-gold-light">{formatNumberIt(classifica.listPrice)}</strong>
                     </p>
                   </div>
                   <ul className="flex flex-col gap-2.5">
                     {(
                       [
-                        { icon: Percent, text: leaderboard.share },
+                        { icon: Percent, text: classifica.share },
                         { icon: Users, text: "Punti a tutti i giocatori, in base al piazzamento e alle entries del torneo." },
                         { icon: ListChecks, text: "Contano i 7 risultati migliori sui 9 eventi ufficiali." },
                       ] as { icon: LucideIcon; text: string }[]
@@ -440,47 +482,6 @@ export function XmasSeriesView({ official, side }: { official: XmasEntry[]; side
                     </Button>
                   </div>
                 </div>
-              </div>
-            </div>
-          </Reveal>
-        </section>
-
-        {/* Promo Series e braccialetto */}
-        <section className="grid gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-6">
-          <div className="flex flex-col gap-6">
-            <SectionTitle id="promo-series" eyebrow="Promo Series" icon={Gift} title={promo.title} />
-            <Reveal className="grid gap-3 sm:grid-cols-2 sm:gap-4">
-              {promo.tiers.map((tier) => (
-                <div key={tier.play} className="xmas-glass xmas-frame flex items-center gap-5 rounded-3xl p-5 sm:p-7">
-                  <span className="text-gold-shine tabular font-display text-7xl font-extrabold leading-none sm:text-8xl">{tier.free}</span>
-                  <span className="flex flex-col gap-1">
-                    <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#dbe7ff]">Giochi {tier.play} eventi</span>
-                    <span className="font-display text-xl font-bold leading-tight text-foreground sm:text-2xl">
-                      {tier.free === 1 ? "evento" : "eventi"} in omaggio
-                    </span>
-                  </span>
-                </div>
-              ))}
-              <p className="text-sm text-[#c6d3ea]/75 sm:col-span-2">{XMAS_FACTS.dates}.</p>
-            </Reveal>
-          </div>
-
-          <Reveal delay={0.1} className="flex">
-            <div className="xmas-glass xmas-frame flex w-full flex-col items-center justify-center gap-4 rounded-[2rem] p-6 text-center sm:p-8">
-              <Image
-                src="/images/xmas-series/braccialetto.jpg"
-                alt="Braccialetto Nettuno XMas Series 2026/2027, 1° classificato"
-                width={460}
-                height={262}
-                sizes="(max-width: 640px) 280px, 340px"
-                className="xmas-soft-mask h-auto w-[280px] sm:w-[340px]"
-              />
-              <div className="flex flex-col gap-1.5">
-                <span className="text-xs font-semibold uppercase tracking-[0.2em] text-gold-light">Il braccialetto</span>
-                <h3 className="font-display text-2xl font-bold text-foreground">1° classificato</h3>
-                <p className="text-sm leading-relaxed text-[#d3deef]/80">
-                  Nettuno XMas Series 2026/2027: il braccialetto per il vincitore di ogni evento ufficiale.
-                </p>
               </div>
             </div>
           </Reveal>

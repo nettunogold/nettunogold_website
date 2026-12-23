@@ -532,6 +532,13 @@ html:not([data-age-ok]) body {
 .xmas-twinkle {
   animation: xmas-twinkle 3.6s ease-in-out infinite;
 }
+/* Sul telefono le stelle ferme, piccole e bianche, sembrano fiocchi di neve
+   immobili: restano solo quelle che brillano. */
+@media (max-width: 767px) {
+  .xmas-star-still {
+    display: none;
+  }
+}
 @keyframes xmas-bulb {
   0%,
   100% {
@@ -609,6 +616,44 @@ html:not([data-age-ok]) body {
     animation: var(--animate-shimmer);
   }
 }
+/* Titolo «Nettuno XMas Series»: argento ghiacciato. Strati dentro le
+   lettere, dall'alto: riflesso lucido, azzurro del ghiaccio verso il basso,
+   tre reti di brillantini di passo diverso (sembrano sparsi a caso) e
+   l'argento. Il riflesso dell'argento scorre solo da tablet in su. */
+.text-silver-ice {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 46%),
+    linear-gradient(180deg, rgba(150, 190, 245, 0) 52%, rgba(150, 190, 245, 0.42) 100%),
+    radial-gradient(circle, rgba(255, 255, 255, 0.95) 0 0.5px, transparent 1px) 0 0 / 13px 11px,
+    radial-gradient(circle, rgba(255, 255, 255, 0.7) 0 0.5px, transparent 1px) 4px 6px / 17px 19px,
+    radial-gradient(circle, rgba(225, 238, 255, 0.85) 0 0.7px, transparent 1.3px) 9px 3px / 23px 29px,
+    linear-gradient(
+      110deg,
+      #7d8ba1 0%,
+      #d9e1ec 16%,
+      #ffffff 30%,
+      #a7b6cc 44%,
+      #eef3fa 58%,
+      #b9cbe6 72%,
+      #f7faff 84%,
+      #8090a8 100%
+    )
+    0 0 / 200% auto;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 22px rgba(150, 190, 255, 0.35)) drop-shadow(0 2px 1px rgba(4, 10, 28, 0.55));
+}
+@media (min-width: 768px) {
+  .text-silver-ice {
+    animation: silver-ice-shine 7s linear infinite;
+  }
+}
+@keyframes silver-ice-shine {
+  to {
+    background-position: 0 0, 0 0, 0 0, 4px 6px, 9px 3px, 200% 0;
+  }
+}
 .xmas-soft-mask {
   -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 55%, transparent 100%);
   mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 55%, transparent 100%);
@@ -666,6 +711,7 @@ html:not([data-age-ok]) body {
 }
 @media (prefers-reduced-motion: reduce) {
   .text-ice,
+  .text-silver-ice,
   .xmas-float {
     animation: none;
   }

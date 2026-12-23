@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, CalendarDays, Gift, Snowflake, Trophy } from "lucide-react";
+import { ArrowRight, CalendarDays, Gift, Trophy } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
@@ -14,13 +14,13 @@ import { XMAS_FACTS, XMAS_PAGE, XMAS_RANKING_HREF } from "@/lib/xmas-series";
 // con il logo e i prossimi tornei. Solo dati delle locandine. Sul telefono:
 // niente sfocature dello sfondo, meno neve, anello del logo fermo.
 export function XmasSeriesTeaser({ officialCount, sideCount }: { officialCount: number; sideCount: number }) {
-  const { leaderboard, promo } = XMAS_FACTS;
+  const { classifica, promo } = XMAS_FACTS;
   const tiles: { icon: LucideIcon; label: string; title: string; text: string }[] = [
     {
-      icon: Trophy,
-      label: "Leaderboard",
-      title: leaderboard.prize,
-      text: `Valore di listino ${formatNumberIt(leaderboard.listPrice)} · ${leaderboard.events} eventi, ${leaderboard.winners} vincitore`,
+      icon: CalendarDays,
+      label: "Programma",
+      title: `${officialCount} eventi ufficiali`,
+      text: sideCount > 0 ? `più ${sideCount} side event` : XMAS_FACTS.dates,
     },
     {
       icon: Gift,
@@ -29,10 +29,10 @@ export function XmasSeriesTeaser({ officialCount, sideCount }: { officialCount: 
       text: `Giochi ${promo.tiers[1].play} eventi, ${promo.tiers[1].free} in omaggio`,
     },
     {
-      icon: CalendarDays,
-      label: "Programma",
-      title: `${officialCount} eventi ufficiali`,
-      text: sideCount > 0 ? `più ${sideCount} side event` : XMAS_FACTS.dates,
+      icon: Trophy,
+      label: "Classifica",
+      title: classifica.prize,
+      text: `Valore di listino ${formatNumberIt(classifica.listPrice)} · ${classifica.events} eventi, ${classifica.winners} vincitore`,
     },
   ];
 
@@ -65,33 +65,33 @@ export function XmasSeriesTeaser({ officialCount, sideCount }: { officialCount: 
                   width={720}
                   height={928}
                   sizes="(max-width: 640px) 128px, 224px"
-                  className="relative h-auto w-32 drop-shadow-[0_0_36px_rgba(150,190,255,0.35)] sm:w-44 lg:w-52"
+                  className="relative h-auto w-28 drop-shadow-[0_0_36px_rgba(150,190,255,0.35)] sm:w-44 lg:w-52"
                 />
               </div>
 
               {/* Testo */}
               <div className="flex min-w-0 flex-col items-center gap-4 text-center sm:gap-5 lg:items-start lg:text-left">
-                <div className="flex flex-wrap items-center justify-center gap-2 lg:justify-start">
-                  <span className="hidden items-center gap-2 rounded-full border border-[#a9c4ff]/30 bg-[#a9c4ff]/10 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#dbe7ff] sm:inline-flex sm:text-xs">
-                    <Snowflake size={13} className="text-[#bcd3ff]" /> Nettuno XMas Series
-                  </span>
-                  <span className="inline-flex items-center gap-2 rounded-full border border-gold/30 bg-gold/10 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-gold-light sm:text-xs">
-                    {XMAS_FACTS.dates}
-                  </span>
-                </div>
+                <span className="inline-flex items-center gap-2 rounded-full border border-gold/30 bg-gold/10 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-gold-light sm:text-xs">
+                  {XMAS_FACTS.dates}
+                </span>
 
-                <h2 id="xmas-teaser-title" className="flex flex-col items-center gap-1 lg:items-start">
-                  <span className="text-ice tabular font-display text-[3.4rem] font-extrabold leading-[0.95] tracking-tight min-[380px]:text-6xl sm:text-7xl lg:text-8xl">
-                    {formatNumberIt(XMAS_FACTS.gtdOverall)}
-                  </span>
-                  <span className="font-display text-lg font-bold uppercase tracking-[0.32em] text-[#dbe7ff] sm:text-2xl">
-                    GTD overall
-                  </span>
+                <h2 id="xmas-teaser-title" className="flex flex-col items-center font-brand font-bold uppercase leading-[1.02] lg:items-start">
+                  <span className="text-silver-ice -mr-[0.32em] block text-[1.35rem] tracking-[0.32em] lg:mr-0 min-[380px]:text-2xl sm:text-3xl lg:text-[2rem]">Nettuno</span>
+                  <span className="text-silver-ice block text-[2.1rem] tracking-[0.04em] min-[380px]:text-[2.4rem] sm:text-6xl lg:text-[4rem]">XMas Series</span>
                 </h2>
 
+                <p className="flex flex-col items-center gap-1 lg:items-start">
+                  <span className="text-ice tabular font-display text-[3rem] font-extrabold leading-[0.95] tracking-tight min-[380px]:text-[3.4rem] sm:text-7xl lg:text-[5.5rem]">
+                    {formatNumberIt(XMAS_FACTS.gtdOverall)}
+                  </span>
+                  <span className="font-display text-base font-bold uppercase tracking-[0.32em] text-[#dbe7ff] sm:text-xl">
+                    GTD overall
+                  </span>
+                </p>
+
                 <p className="max-w-xl text-[15px] leading-relaxed text-[#dbe4f5]/85 sm:text-base">
-                  {officialCount} eventi ufficiali{sideCount > 0 ? ` e ${sideCount} side event` : ""}, una Leaderboard con in
-                  palio un {leaderboard.prize} e la Promo Series che premia la tua fedeltà.
+                  {officialCount} eventi ufficiali{sideCount > 0 ? ` e ${sideCount} side event` : ""}, la Promo Series che premia
+                  la tua fedeltà e una classifica con in palio un {classifica.prize}.
                 </p>
 
                 <ul className="grid w-full gap-2 sm:grid-cols-3 sm:gap-3">
@@ -127,8 +127,8 @@ export function XmasSeriesTeaser({ officialCount, sideCount }: { officialCount: 
 
               {/* Orologio in palio (solo schermi larghi) */}
               <Link
-                href={`${XMAS_PAGE}#leaderboard`}
-                aria-label={`${leaderboard.prize}, premio della Leaderboard`}
+                href={`${XMAS_PAGE}#classifica`}
+                aria-label={`${classifica.prize}, premio della classifica`}
                 className="group relative hidden flex-col items-center gap-3 xl:flex"
               >
                 <div
@@ -144,7 +144,7 @@ export function XmasSeriesTeaser({ officialCount, sideCount }: { officialCount: 
                   className="xmas-float relative h-auto w-[170px] drop-shadow-[0_28px_36px_rgba(0,0,0,0.55)]"
                 />
                 <span className="relative text-center text-[11px] font-semibold uppercase tracking-[0.18em] text-gold-light">
-                  In palio nella Leaderboard
+                  In palio nella classifica
                 </span>
               </Link>
             </div>
